@@ -2,8 +2,8 @@
  "v": 1,
  "kdf": "PBKDF2-SHA256",
  "iterations": 600000,
- "salt": "ab/DyTu0m8VdOsjBK7Z6fQ==",
- "nonce_prefix": "UMuDKgLfeXk=",
+ "salt": "Y4h7Bb2aO6palstl5e0PEA==",
+ "nonce_prefix": "BtEkM3i2bWs=",
  "parts": [
   "dl/p0.bin",
   "dl/p1.bin",
@@ -14,10 +14,10 @@
   67108880,
   67108880,
   67108880,
-  18132174
+  18144088
  ],
- "size": 219458750,
+ "size": 219470664,
  "filename": "LiveTranscript-Setup-1.0.0.exe",
- "sha256": "95c0774d78e9524dfcf85f76aa8e392ae8b9ac5e97e43c8402ac8dd2c5a78e08",
- "check": "pqYbe2S14olw4FzyzmGCIO1vIsVlsuHfKcs2ACMHw84HA3hPEO5azIwM"
+ "sha256": "f2cf93a393806a856bde32424806ae60da7b8cafa985abe2d57c0ec7486945f9",
+ "check": "gaZHenzDmsjz1ivBzs/BggOdIx31As8z1CHhgqR1/axLCMdsG3efb0rg"
 }
