@@ -5,216 +5,279 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Universal Transcript — Todo lo que suena en tu PC, en texto. En vivo.</title>
 <meta name="description" content="Universal Transcript transcribe en tiempo real el audio de Windows (clases, reuniones, videos) en cualquier idioma, en una ventana translúcida, y responde preguntas sobre lo que escuchaste. 100 % local, sin micrófono.">
-<meta name="theme-color" content="#0B0C10">
-<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta name="theme-color" content="#121418">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Universal Transcript — Todo lo que suena en tu PC, en texto">
-<meta property="og:description" content="Transcripción en vivo del audio de Windows en cualquier idioma, ventana translúcida y asistente de preguntas. 100 % local.">
-<meta property="og:image" content="https://gabgari.github.io/UniversalTranscript/assets/og-image.png">
-<meta property="og:url" content="https://gabgari.github.io/UniversalTranscript/">
+<meta property="og:description" content="Transcripción en vivo del audio de Windows en cualquier idioma, ventana de cristal y asistente de preguntas. 100 % local.">
+<meta property="og:image" content="assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+/* ======================================================================
+   Universal Transcript — Frutiger Aero, edición noir (semioscura)
+   Grafito, cristal brillante, cromo, cintas de luz y burbujas.
+   ====================================================================== */
 :root{
-  --bg:#0B0C10; --bg2:#111319; --text:#F1F2F6; --soft:#B4B8C5; --faint:#7E8394;
-  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.14);
-  --glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));
-  --accent:#8FA8FF; --red:#FF5C66; --green:#4FE3AE;
-  --font:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;
+  --bg0:#0C0D10; --bg1:#14161A; --bg2:#1C1F25;
+  --text:#F4F5F8; --soft:#C4C8D1; --faint:#8C919C;
+  --ice:#CFE6FF; --red:#FF5C66; --mint:#7FF0C4;
+  --edge:rgba(255,255,255,.16); --edge2:rgba(255,255,255,.26);
+  --font:"Segoe UI","Segoe UI Variable Text",Frutiger,"Frutiger Linotype","Myriad Pro",system-ui,-apple-system,Roboto,sans-serif;
   --mono:"Cascadia Code",Consolas,ui-monospace,monospace;
-  --r:20px;
+  --r:24px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg0);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img,video{max-width:100%;display:block}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px;position:relative}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative}
 
-/* ---------- space backdrop ---------- */
-.space{position:fixed;inset:0;z-index:-2;
+/* ---------- backdrop: graphite + silver aurora + ribbons + bubbles ---------- */
+.space{position:fixed;inset:0;z-index:-3;
   background:
-    radial-gradient(900px 520px at 12% -8%,rgba(76,111,255,.18),transparent 65%),
-    radial-gradient(800px 600px at 100% 30%,rgba(123,92,255,.12),transparent 65%),
-    radial-gradient(900px 500px at 50% 120%,rgba(76,111,255,.10),transparent 60%),
-    linear-gradient(180deg,#0D0E13 0%,#0B0C10 60%,#090A0D 100%)}
-#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+    radial-gradient(1100px 620px at 8% -12%,rgba(220,228,242,.17),transparent 62%),
+    radial-gradient(900px 700px at 102% 18%,rgba(190,205,230,.10),transparent 62%),
+    radial-gradient(1000px 520px at 30% 112%,rgba(210,220,240,.12),transparent 60%),
+    linear-gradient(180deg,#1A1D22 0%,#121418 45%,#0D0E11 100%)}
+.ribbons{position:fixed;inset:0;z-index:-2;width:100%;height:100%;pointer-events:none;opacity:.9}
+.ribbons g{transform-origin:50% 60%;animation:sway 26s ease-in-out infinite alternate}
+.ribbons g.b{animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes sway{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-26px) scaleY(1.06)}}
+#bubbles{position:fixed;inset:0;z-index:-1;pointer-events:none}
 
-/* ---------- glass ---------- */
-.glass{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
-  -webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px -30px rgba(0,0,0,.8)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%)}
+/* ---------- aero glass ---------- */
+.glass{position:relative;isolation:isolate;border-radius:var(--r);border:1px solid var(--edge);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.03) 46%,rgba(255,255,255,.012) 54%,rgba(255,255,255,.035) 100%),
+    rgba(20,22,27,.52);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.07),
+    0 22px 50px -22px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.35),0 0 60px -20px rgba(210,222,245,.10)}
+/* curved Aero gloss on the upper half */
+.glass::before{content:"";position:absolute;left:1px;right:1px;top:1px;height:48%;z-index:-1;pointer-events:none;
+  border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 50% 50% / calc(var(--r) - 1px) calc(var(--r) - 1px) 22px 22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 85%,rgba(255,255,255,0))}
+/* diagonal sheen like the app icon */
+.glass::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.045) 58.2%,transparent 74%)}
 
-/* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;gap:10px;border-radius:12px;padding:12px 22px;font:600 15.5px var(--font);
-  border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .15s,background .2s,box-shadow .2s,border-color .2s}
-.btn:hover{transform:translateY(-1px)}
-.btn-primary{background:linear-gradient(180deg,#FFFFFF,#D9DCE4);color:#0E0F13;box-shadow:0 10px 30px -12px rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.12)}
-.btn-primary:hover{box-shadow:0 14px 36px -12px rgba(255,255,255,.45)}
+/* ---------- buttons: pearl + black-glass pills ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:13px 26px;font:600 15.5px var(--font);
+  cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .2s,filter .2s;border:1px solid transparent}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{color:#0E0F12;border-color:rgba(255,255,255,.95);
+  background:linear-gradient(180deg,#FFFFFF 0%,#F1F3F6 46%,#CDD2DA 52%,#E6E9EE 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 -3px 8px rgba(0,0,0,.14),inset 0 1px 0 #fff,0 10px 30px -10px rgba(235,242,255,.45)}
 .btn-primary:disabled{opacity:.6;cursor:wait}
-.btn-ghost{background:rgba(255,255,255,.05);border-color:var(--line2);color:var(--text)}
-.btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
-.btn-sm{padding:9px 16px;font-size:14px;border-radius:10px}
+.btn-glass{color:var(--text);border-color:var(--edge2);
+  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 48%,rgba(0,0,0,.18) 52%,rgba(255,255,255,.07) 100%),#17191E;
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45),0 10px 26px -12px rgba(0,0,0,.9)}
+.btn-blue{color:#fff;border-color:rgba(200,222,255,.8);
+  background:linear-gradient(180deg,#8EC1FF 0%,#4C8DFF 48%,#3C6CF2 52%,#6A5CFF 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px -8px rgba(76,141,255,.6)}
+.btn-sm{padding:9px 18px;font-size:14px}
 .win-ico{width:17px;height:17px}
 
 /* ---------- nav ---------- */
-nav{position:sticky;top:12px;z-index:50;max-width:1160px;margin:12px auto 0;padding:0 24px}
-nav .bar{display:flex;align-items:center;gap:26px;height:62px;padding:0 10px 0 16px;border-radius:16px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;letter-spacing:-.2px}
-.brand img{width:34px;height:34px}
+nav{position:sticky;top:12px;z-index:50;max-width:1180px;margin:12px auto 0;padding:0 24px}
+nav .bar{display:flex;align-items:center;gap:26px;height:64px;padding:0 10px 0 16px;border-radius:999px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17.5px;letter-spacing:.2px}
+.brand img{width:36px;height:auto;filter:drop-shadow(0 0 10px rgba(220,232,255,.25))}
 .brand span{font-weight:400;color:var(--soft)}
-.links{display:flex;gap:24px;margin-left:auto;font-size:14.5px;color:var(--soft)}
-.links a:hover{color:var(--text)}
+.links{display:flex;gap:6px;margin-left:auto;font-size:14.5px;color:var(--soft)}
+.links a{padding:7px 14px;border-radius:999px;transition:background .2s,color .2s}
+.links a:hover{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
 
 /* ---------- hero ---------- */
-.hero{padding:84px 0 60px;overflow-x:clip}
-.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;align-items:center}
-.tag{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;font-size:13.5px;color:var(--soft);
-  background:rgba(255,255,255,.04);border:1px solid var(--line2)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,92,102,.6);animation:pulse 1.8s infinite;flex:none}
+.hero{position:relative;z-index:1;padding:70px 0 56px;overflow-x:clip}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.02fr;gap:56px;align-items:center}
+.appicon{width:132px;margin:0 0 30px -6px;position:relative;animation:float 7s ease-in-out infinite}
+.appicon img{width:100%;height:auto;filter:drop-shadow(0 22px 30px rgba(0,0,0,.75)) drop-shadow(0 0 28px rgba(215,228,250,.16));
+  -webkit-box-reflect:below 4px linear-gradient(transparent 62%,rgba(255,255,255,.22))}
+@keyframes float{50%{transform:translateY(-8px)}}
+.tag{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:999px;font-size:13.5px;color:var(--soft);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#FFC2C6,#FF4B57 55%,#B0141F);
+  box-shadow:0 0 0 0 rgba(255,92,102,.6);animation:pulse 1.8s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,92,102,.55)}70%{box-shadow:0 0 0 9px rgba(255,92,102,0)}100%{box-shadow:0 0 0 0 rgba(255,92,102,0)}}
-h1{font-size:clamp(40px,5.4vw,66px);line-height:1.05;letter-spacing:-1.8px;margin:22px 0 20px;font-weight:700}
-.silver{background:linear-gradient(180deg,#FFFFFF 10%,#A9AFBF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:19px;color:var(--soft);max-width:540px;margin:0 0 32px}
+h1{font-size:clamp(40px,5.2vw,64px);line-height:1.06;letter-spacing:-1.2px;margin:20px 0 20px;font-weight:700;
+  text-shadow:0 2px 30px rgba(0,0,0,.5)}
+.chrome{background:linear-gradient(180deg,#FFFFFF 0%,#E9ECF1 40%,#9EA4B0 52%,#DCE0E7 78%,#FFFFFF 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.lead{font-size:18.5px;color:var(--soft);max-width:540px;margin:0 0 32px}
 .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .meta{margin-top:22px;font-size:13.5px;color:var(--faint);display:flex;gap:18px;flex-wrap:wrap}
 .meta b{color:var(--soft);font-weight:600}
 
-/* demo window */
+/* demo window (Aero-style window chrome) */
 .demo{position:relative}
-.demo::before{content:"";position:absolute;inset:-60px;z-index:-1;background:radial-gradient(closest-side,rgba(110,130,255,.16),transparent);filter:blur(20px)}
-.ov{border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(30,32,40,.62),rgba(18,19,25,.55))}
-.ov-bar{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.demo::before{content:"";position:absolute;inset:-40px -20px;z-index:-1;background:radial-gradient(closest-side,rgba(215,228,250,.14),transparent);filter:blur(16px)}
+.ov{border-radius:20px;overflow:hidden;--r:20px}
+.ov-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 50%,rgba(0,0,0,.12) 51%,rgba(255,255,255,.03))}
 .ov-bar .t{font-weight:600;font-size:14.5px}
-.badge{white-space:nowrap;font-size:12.5px;font-weight:600;color:#D8E0FF;background:rgba(143,168,255,.16);border:1px solid rgba(143,168,255,.3);padding:3px 11px;border-radius:999px;transition:all .3s}
-.ov-tools{margin-left:auto;display:flex;gap:15px;color:var(--faint);font-size:14px}
+.badge{white-space:nowrap;font-size:12.5px;font-weight:600;color:#EAF4FF;padding:3px 12px;border-radius:999px;transition:all .3s;
+  background:rgba(76,141,255,.32);border:1px solid rgba(140,180,255,.68);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.ov-tools{margin-left:auto;display:flex;gap:8px;color:var(--soft);font-size:12px}
+.ov-tools span{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 50%,rgba(0,0,0,.1) 51%,rgba(255,255,255,.04))}
 .ov-body{padding:18px 22px 10px;min-height:300px;font-size:16.5px}
 .seg{display:flex;gap:14px;margin:0 0 11px;opacity:0;transform:translateY(5px);transition:all .35s}
 .seg.show{opacity:1;transform:none}
 .ts{font-family:var(--mono);font-size:12px;color:var(--faint);padding-top:4px;flex:none}
-.lang{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:1px;margin:6px 0;opacity:0;transition:opacity .3s}
+.lang{font-size:11.5px;font-weight:700;color:#8AB4FF;letter-spacing:1.4px;margin:6px 0;opacity:0;transition:opacity .3s}
 .lang.show{opacity:1}
-.caret{display:inline-block;width:2px;height:1.05em;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.caret{display:inline-block;width:2px;height:1.05em;background:#8AB4FF;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .ov-foot{display:flex;justify-content:flex-end;gap:16px;padding:10px 18px 14px;font-size:12px;color:var(--faint)}
 .mini{display:flex;align-items:center;gap:8px}
-.mini i{display:block;width:70px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--v),rgba(255,255,255,.18) var(--v))}
+.mini i{position:relative;display:block;width:70px;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,#4C8DFF var(--v),rgba(255,255,255,.18) var(--v))}
+.mini i::after{content:"";position:absolute;top:50%;left:var(--v);width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);
+  background:linear-gradient(180deg,#FFFFFF,#C9D6FF);box-shadow:0 1px 3px rgba(0,0,0,.6)}
 
 /* sources */
-.sources{padding:10px 0 40px}
-.sources p{text-align:center;color:var(--faint);font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 16px}
-.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.track{display:flex;gap:36px;width:max-content;animation:scroll 40s linear infinite;color:var(--soft);font-size:15px;font-weight:500}
-.track span{opacity:.75}
+.sources{padding:6px 0 30px}
+.sources p{text-align:center;color:var(--faint);font-size:12.5px;letter-spacing:2px;text-transform:uppercase;margin:0 0 14px}
+.strip{max-width:1180px;margin:0 auto;padding:0 24px}
+.strip .glass{border-radius:999px;padding:14px 0}
+.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.track{display:flex;gap:40px;width:max-content;animation:scroll 44s linear infinite;color:var(--soft);font-size:15px;font-weight:600}
+.track span{opacity:.8}
 @keyframes scroll{to{transform:translateX(-50%)}}
 
 /* sections */
-section{padding:86px 0}
-.head{max-width:700px;margin:0 auto 48px;text-align:center}
-.eyebrow{font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:600}
-h2{font-size:clamp(30px,3.8vw,44px);line-height:1.12;letter-spacing:-1px;margin:12px 0 14px;font-weight:700}
+section{position:relative;z-index:1;padding:84px 0}
+.head{max-width:720px;margin:0 auto 46px;text-align:center}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:2.2px;text-transform:uppercase;color:var(--ice);font-weight:700;
+  padding:5px 14px;border-radius:999px;border:1px solid rgba(207,230,255,.22);
+  background:linear-gradient(180deg,rgba(207,230,255,.14),rgba(207,230,255,.03))}
+h2{font-size:clamp(30px,3.7vw,44px);line-height:1.12;letter-spacing:-.6px;margin:16px 0 14px;font-weight:700}
 .head p,.p-lead{color:var(--soft);font-size:17.5px;margin:0}
-.divider{height:1px;max-width:1160px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
 
-.video-frame{max-width:960px;margin:0 auto;padding:10px;border-radius:22px}
-.video-frame video{border-radius:14px;width:100%}
+.video-frame{max-width:980px;margin:0 auto;padding:10px;--r:26px}
+.video-frame video{border-radius:17px;width:100%}
 
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{padding:26px;transition:border-color .25s,transform .25s}
-.card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-3px)}
-.icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;margin-bottom:16px;color:var(--text);
-  background:rgba(255,255,255,.05);border:1px solid var(--line2)}
-.icon svg{width:21px;height:21px}
-.card h3{margin:0 0 8px;font-size:17.5px;font-weight:600}
+/* glass icon tile — same recipe as the app icon */
+.gtile{position:relative;width:54px;height:54px;border-radius:15px;display:grid;place-items:center;margin-bottom:18px;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,#2B2E34 0%,#0C0D0F 52%,#050506 100%);
+  border:1.5px solid rgba(255,255,255,.75);
+  box-shadow:0 0 0 1px rgba(0,0,0,.7),inset 0 0 0 1px rgba(0,0,0,.5),inset 0 2px 1px rgba(255,255,255,.35),0 10px 22px -8px rgba(0,0,0,.9),0 0 18px -4px rgba(220,232,255,.25)}
+.gtile::before{content:"";position:absolute;left:2px;right:2px;top:2px;height:46%;border-radius:12px 12px 50% 50%/12px 12px 8px 8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.04))}
+.gtile svg{position:relative;width:26px;height:26px;filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{padding:28px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px)}
+.card h3{margin:0 0 8px;font-size:18px;font-weight:600}
 .card p{margin:0;color:var(--soft);font-size:15px}
 
 /* translucent section */
 .trans{display:grid;grid-template-columns:1fr 1.15fr;gap:52px;align-items:center}
 .controls{margin-top:26px;display:grid;gap:14px}
-.ctl{padding:16px 18px;border-radius:14px}
-.ctl b{display:block;font-size:15px;margin-bottom:4px}
+.ctl{padding:16px 20px;--r:18px}
+.ctl b{display:block;font-size:15.5px;margin-bottom:3px}
 .ctl span{color:var(--soft);font-size:14.5px}
-.shots-pair{position:relative;min-height:380px}
-.shots-pair figure{margin:0;position:absolute;width:78%;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 60px -25px rgba(0,0,0,.9)}
+.shots-pair{position:relative;min-height:390px}
+.shots-pair figure{margin:0;position:absolute;width:78%;border-radius:16px;overflow:hidden;border:1px solid var(--edge2);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 30px 60px -25px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.3)}
 .shots-pair .a{top:0;left:0}
 .shots-pair .b{bottom:0;right:0}
-.shots-pair figcaption{position:absolute;left:12px;bottom:10px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px}
+.shots-pair figcaption{position:absolute;left:12px;bottom:10px;font-size:12px;color:#fff;padding:3px 11px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(0,0,0,.55) 52%);border:1px solid rgba(255,255,255,.25)}
 
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
-.step{padding:24px;counter-increment:s}
-.step h3::before{content:"0" counter(s);display:block;font-weight:400;font-family:var(--mono);font-size:13px;color:var(--accent);margin-bottom:12px}
-.step h3{margin:0 0 6px;font-size:16.5px;font-weight:600}
+/* steps with glossy orbs */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{padding:26px;counter-increment:s}
+.orb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px;font-weight:700;font-size:16px;color:#0D0E11;
+  background:radial-gradient(ellipse 72% 46% at 50% 24%,rgba(255,255,255,.98),rgba(255,255,255,0) 72%),
+    radial-gradient(circle at 50% 110%,#FFFFFF 0%,rgba(255,255,255,0) 45%),linear-gradient(180deg,#E7EAEF 0%,#A3A9B5 62%,#C9CED6 100%);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.55),0 8px 18px -6px rgba(0,0,0,.8),0 0 16px -2px rgba(225,235,255,.3)}
+.orb::before{content:counter(s)}
+.step h3{margin:0 0 6px;font-size:17px;font-weight:600}
 .step p{margin:0;color:var(--soft);font-size:14.5px}
 
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
 .qa ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:11px}
 .qa li{display:flex;gap:12px;color:var(--soft)}
-.qa li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:10px}
-.chat{padding:22px}
-.who{font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--faint);margin-bottom:6px}
+.qa li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;margin-top:8px;
+  background:radial-gradient(circle at 35% 30%,#fff,#B9C0CC 60%,#6E7480);box-shadow:0 0 8px rgba(220,232,255,.4)}
+.chat{padding:24px}
+.who{font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--faint);margin-bottom:6px}
 .q{color:var(--soft);font-size:14.5px;white-space:pre-line;margin-bottom:16px}
-.ans{border-radius:12px;padding:14px 18px;font-weight:700;font-size:18px;background:rgba(79,227,174,.09);border:1px solid rgba(79,227,174,.35);
-  color:#E9FFF6;opacity:0;transform:translateY(6px);transition:all .5s ease}
+.ans{border-radius:14px;padding:14px 18px;font-weight:700;font-size:18px;color:#ECFFF7;opacity:0;transform:translateY(6px);transition:all .5s ease;
+  background:linear-gradient(180deg,rgba(127,240,196,.22),rgba(127,240,196,.07) 50%,rgba(127,240,196,.04) 51%,rgba(127,240,196,.1));
+  border:1px solid rgba(127,240,196,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .ans.show{opacity:1;transform:none}
 .ans div+div{margin-top:5px}
-.input{margin-top:14px;border:1px solid var(--line2);border-radius:12px;padding:8px 8px 8px 14px;color:var(--faint);font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.input{margin-top:14px;border:1px solid var(--edge);border-radius:999px;padding:6px 6px 6px 18px;color:var(--faint);font-size:14px;
+  display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.28);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
 
-.gallery{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
-.shot{margin:0;padding:8px;border-radius:18px}
-.shot img{border-radius:11px}
-.shot figcaption{padding:10px 6px 2px;color:var(--soft);font-size:13.5px}
-.stack{display:grid;gap:16px}
+.gallery{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+.shot{margin:0;padding:9px;--r:22px}
+.shot img{border-radius:14px}
+.shot figcaption{padding:10px 8px 3px;color:var(--soft);font-size:13.5px}
+.stack{display:grid;gap:18px}
 
-.privacy{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.pv{padding:24px}
-.pv .big{font-size:30px;font-weight:700;margin-bottom:6px;letter-spacing:-.5px}
+.privacy{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pv{padding:26px}
+.pv .big{font-size:34px;font-weight:700;margin-bottom:6px;letter-spacing:-.5px;line-height:1.2}
 .pv p{margin:0;color:var(--soft);font-size:14.5px}
+.rec{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:-3px;
+  background:radial-gradient(circle at 35% 30%,#FFC9CD,#FF4B57 55%,#A3101B);box-shadow:0 0 18px rgba(255,92,102,.55)}
 
 .specs{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:start}
-.spec-card{padding:6px 24px}
+.spec-card{padding:8px 26px}
 table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
 tr:last-child td{border-bottom:0}
 td:first-child{color:var(--faint);width:38%}
 
-details{padding:18px 22px;margin-bottom:12px;border-radius:16px}
-summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details{padding:18px 24px;margin-bottom:12px;--r:20px}
+summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:20px;line-height:1;color:var(--faint)}
+summary::after{content:"+";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--text);
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 50%,rgba(0,0,0,.15) 51%,rgba(255,255,255,.06));border:1px solid var(--edge2)}
 details[open] summary::after{content:"–"}
 details p{color:var(--soft);margin:12px 0 0}
-details code{font-family:var(--mono);background:rgba(255,255,255,.07);padding:2px 7px;border-radius:6px;font-size:13.5px}
-details a{color:var(--accent)}
+details code{font-family:var(--mono);background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px;font-size:13.5px}
+details a{color:var(--ice);text-decoration:underline;text-underline-offset:3px}
 
-.final{text-align:center;padding:76px 24px;border-radius:28px}
-.final img{width:96px;margin:0 auto 24px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.final{text-align:center;padding:60px 24px 64px;--r:32px}
+.final .word{width:min(330px,70%);margin:0 auto 26px;filter:drop-shadow(0 0 30px rgba(220,232,255,.22)) drop-shadow(0 14px 24px rgba(0,0,0,.6))}
 .final p{color:var(--soft);font-size:17px;margin:0 0 28px}
-footer{max-width:1160px;margin:70px auto 30px;padding:0 24px}
-footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 22px;border-radius:16px;color:var(--faint);font-size:13.5px}
+footer{max-width:1180px;margin:70px auto 30px;padding:0 24px}
+footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 24px;border-radius:999px;color:var(--faint);font-size:13.5px}
 
 /* modal */
-.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(5,6,9,.62);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(6,7,9,.6);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .modal.open{display:grid;animation:fade .2s ease}
 @keyframes fade{from{opacity:0}}
-.mcard{width:min(430px,100%);padding:32px;text-align:center;border-radius:22px;background:linear-gradient(180deg,rgba(32,34,42,.88),rgba(18,19,24,.9))}
-.mcard img{width:64px;margin:0 auto 16px}
+.mcard{width:min(440px,100%);padding:34px 32px 28px;text-align:center;--r:28px;background:
+  linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 46%,rgba(255,255,255,.015) 54%,rgba(255,255,255,.04)),rgba(22,24,29,.9)}
+.mcard .appmini{width:84px;margin:0 auto 14px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.7))}
 .mcard h3{margin:0 0 6px;font-size:22px;font-weight:700}
 .mcard p{margin:0 0 20px;color:var(--soft);font-size:14.5px}
-.mclose{position:absolute;top:12px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--soft);font-size:16px;cursor:pointer}
-.pin{width:100%;font:700 26px var(--font);letter-spacing:12px;text-align:center;padding:13px;border-radius:12px;color:#fff;outline:none;
-  background:rgba(0,0,0,.35);border:1px solid var(--line2)}
+.mclose{position:absolute;top:14px;right:16px;width:30px;height:30px;border-radius:50%;border:1px solid var(--edge2);color:var(--text);font-size:16px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 50%,rgba(0,0,0,.2) 51%,rgba(255,255,255,.06))}
+.pin{width:100%;font:700 26px var(--font);letter-spacing:12px;text-align:center;padding:13px;border-radius:16px;color:#fff;outline:none;
+  background:rgba(0,0,0,.4);border:1px solid var(--edge2);box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
 .pin::placeholder{color:rgba(255,255,255,.3)}
-.pin:focus{border-color:rgba(143,168,255,.7);box-shadow:0 0 0 4px rgba(143,168,255,.15)}
+.pin:focus{border-color:rgba(207,230,255,.75);box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 0 0 4px rgba(207,230,255,.14)}
 .pin.bad{border-color:rgba(255,92,102,.7);animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 .mcard .btn{width:100%;justify-content:center;margin-top:14px}
 .mmsg{min-height:22px;margin-top:12px;font-size:14px;color:var(--soft)}
-.mmsg.err{color:#FF9AA2}.mmsg.ok{color:var(--green)}
-.pbar{height:6px;border-radius:99px;overflow:hidden;margin-top:16px;display:none;background:rgba(255,255,255,.08)}
-.pbar>i{display:block;height:100%;width:0;border-radius:99px;transition:width .2s;background:linear-gradient(90deg,#FFFFFF,var(--accent))}
+.mmsg.err{color:#FF9AA2}.mmsg.ok{color:var(--mint)}
+.pbar{height:8px;border-radius:99px;overflow:hidden;margin-top:16px;display:none;background:rgba(0,0,0,.45);box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.pbar>i{display:block;height:100%;width:0;border-radius:99px;transition:width .2s;
+  background:linear-gradient(180deg,#FFFFFF,#DDE3EC 50%,#AEB6C3 51%,#E4E8EE)}
 .mnote{font-size:12px;color:var(--faint);margin-top:14px}
 
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
@@ -225,22 +288,55 @@ footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-cont
   .grid{grid-template-columns:1fr 1fr}
   .steps,.privacy{grid-template-columns:1fr 1fr}
   .links{display:none}
+  nav .btn{margin-left:auto}
   .shots-pair{min-height:300px}
 }
 @media (max-width:620px){
   .grid,.steps,.privacy{grid-template-columns:minmax(0,1fr)}
   nav .btn{display:none}
+  .appicon{width:104px}
   .ov-tools span:nth-child(n+3){display:none}
   .ov-foot{gap:6px 12px;padding:10px 14px 14px;flex-wrap:wrap;justify-content:center;font-size:11.5px}
   .ov-foot .mini{white-space:nowrap}
   .ov-foot .mini i{width:44px}
   .shots-pair{min-height:240px}
+  footer .bar{border-radius:24px;justify-content:center;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.ans{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="space"></div><canvas id="stars"></canvas>
+<div class="space"></div>
+<svg class="ribbons" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="rg1" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#EEF3FB" stop-opacity=".55"/>
+      <stop offset=".75" stop-color="#C9D4E6" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rg2" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#E3EAF6" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="sw" cx=".25" cy=".9" r=".7">
+      <stop offset="0" stop-color="#E8EEF8" stop-opacity=".14"/><stop offset="1" stop-color="#E8EEF8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <path d="M-100 900 C 250 520, 640 980, 1540 520 L1540 900 Z" fill="url(#sw)" filter="url(#soft)"/>
+  <g fill="none" stroke="url(#rg1)">
+    <path d="M-60 700 C 300 380, 700 960, 1500 470" stroke-width="1.6"/>
+    <path d="M-60 716 C 300 400, 700 975, 1500 486" stroke-width=".9"/>
+    <path d="M-60 732 C 310 420, 710 990, 1500 504" stroke-width="1.2"/>
+    <path d="M-60 750 C 320 445, 720 1000, 1500 524" stroke-width=".7"/>
+    <path d="M-60 770 C 330 470, 730 1010, 1500 548" stroke-width="1"/>
+    <path d="M-60 792 C 340 500, 740 1020, 1500 574" stroke-width=".6"/>
+  </g>
+  <g class="b" fill="none" stroke="url(#rg2)">
+    <path d="M-80 180 C 380 40, 820 420, 1520 120" stroke-width=".8"/>
+    <path d="M-80 196 C 390 58, 830 436, 1520 140" stroke-width=".5"/>
+    <path d="M-80 214 C 400 78, 840 452, 1520 162" stroke-width=".9"/>
+  </g>
+</svg>
+<canvas id="bubbles"></canvas>
 
 <nav>
   <div class="bar glass">
@@ -259,15 +355,16 @@ footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-cont
 <header class="hero">
   <div class="wrap">
     <div>
+      <div class="appicon"><img src="assets/app-icon.png" alt="Icono de Universal Transcript" width="512" height="512"></div>
       <span class="tag"><span class="dot"></span>Transcripción en vivo · cualquier idioma · 100 % local</span>
-      <h1>Todo lo que suena en tu PC, <span class="silver">en texto.</span> En vivo.</h1>
+      <h1>Todo lo que suena en tu PC, <span class="chrome">en texto.</span> En vivo.</h1>
       <p class="lead">Clases, reuniones, videos o podcasts. Universal Transcript escucha el audio de Windows, reconoce el idioma
-        y lo escribe al instante en una ventana translúcida sobre tus aplicaciones. Después, pregúntale sobre lo que escuchaste.</p>
+        y lo escribe al instante en una ventana de cristal sobre tus aplicaciones. Después, pregúntale sobre lo que escuchaste.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#descargar" data-download>
           <svg class="win-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm8.5-1.2L21 3v8.5h-9.5V4.3ZM3 12.5h7.5v7.1L3 18.5v-6Zm8.5 0H21V21l-9.5-1.3v-7.2Z"/></svg>
           Descargar para Windows</a>
-        <a class="btn btn-ghost" href="#promo">Ver promocional</a>
+        <a class="btn btn-glass" href="#promo">Ver promocional</a>
       </div>
       <div class="meta"><span><b>Descarga privada</b> con contraseña</span><span>Windows 10/11 · 64 bits</span><span>v1.1.0 · 210 MB</span></div>
     </div>
@@ -291,13 +388,11 @@ footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-cont
 
 <div class="sources">
   <p>Funciona con todo lo que suena en tu computadora</p>
-  <div class="marquee"><div class="track" id="track">
+  <div class="strip"><div class="glass"><div class="marquee"><div class="track" id="track">
     <span>YouTube</span><span>Google Meet</span><span>Zoom</span><span>Microsoft Teams</span><span>Clases en línea</span>
     <span>Google Forms con video</span><span>Podcasts</span><span>Webinars</span><span>Videos locales</span><span>Spotify</span><span>Cualquier navegador</span>
-  </div></div>
+  </div></div></div></div>
 </div>
-
-<div class="divider"></div>
 
 <section id="promo">
   <div class="wrap">
@@ -320,17 +415,17 @@ footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-cont
       <p>Una herramienta de escritorio pensada para trabajar mientras usas cualquier otra aplicación.</p>
     </div>
     <div class="grid">
-      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg></div>
+      <div class="card glass reveal"><div class="gtile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg></div>
         <h3>Audio del sistema</h3><p>Captura la salida de sonido de Windows (WASAPI Loopback). Nunca usa tu micrófono.</p></div>
-      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+      <div class="card glass reveal"><div class="gtile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
         <h3>Cualquier idioma</h3><p>Detecta el idioma de cada frase automáticamente. Inglés en inglés, español en español; nunca traduce.</p></div>
-      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></svg></div>
-        <h3>Ventana translúcida</h3><p>Flota sobre tus apps sin robar el foco. Transparencia y opacidad ajustables por separado.</p></div>
-      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></div>
+      <div class="card glass reveal"><div class="gtile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></svg></div>
+        <h3>Ventana de cristal</h3><p>Flota sobre tus apps sin robar el foco. Transparencia y opacidad ajustables por separado.</p></div>
+      <div class="card glass reveal"><div class="gtile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></div>
         <h3>Guardado automático</h3><p>Cada frase se escribe al instante en TXT, Markdown y SRT. Si algo se cierra, no se pierde nada.</p></div>
-      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg></div>
+      <div class="card glass reveal"><div class="gtile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg></div>
         <h3>Asistente de preguntas</h3><p>Pega preguntas de opción múltiple y obtén sólo la respuesta correcta, basada en lo que escuchaste.</p></div>
-      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+      <div class="card glass reveal"><div class="gtile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
         <h3>Rápido en cualquier PC</h3><p>Motor Faster-Whisper optimizado. Aprovecha una GPU NVIDIA si la tienes y funciona sólo con CPU.</p></div>
     </div>
   </div>
@@ -339,7 +434,7 @@ footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-cont
 <section id="translucida">
   <div class="wrap trans">
     <div class="reveal">
-      <div class="eyebrow">Interfaz translúcida</div>
+      <div class="eyebrow">Interfaz de cristal</div>
       <h2>Ve lo que hay detrás. Tú decides cuánto.</h2>
       <p class="p-lead">La ventana se integra con lo que estás viendo: el video, la clase o el formulario siguen visibles debajo del texto.</p>
       <div class="controls">
@@ -362,10 +457,10 @@ footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-cont
       <h2>De audio a texto en un clic</h2>
     </div>
     <div class="steps">
-      <div class="step glass reveal"><h3>Abre la app</h3><p>Se instala en segundos. Sin cuentas ni configuración.</p></div>
-      <div class="step glass reveal"><h3>Inicia la captura</h3><p>Aparece la ventana flotante con el indicador rojo de captura activa.</p></div>
-      <div class="step glass reveal"><h3>Reproduce el contenido</h3><p>Tu clase, reunión o video. El texto aparece frase a frase con su hora.</p></div>
-      <div class="step glass reveal"><h3>Finaliza y pregunta</h3><p>La sesión ya está guardada. Abre el asistente y pregunta lo que necesites.</p></div>
+      <div class="step glass reveal"><div class="orb"></div><h3>Abre la app</h3><p>Se instala en segundos. Sin cuentas ni configuración.</p></div>
+      <div class="step glass reveal"><div class="orb"></div><h3>Inicia la captura</h3><p>Aparece la ventana flotante con el indicador rojo de captura activa.</p></div>
+      <div class="step glass reveal"><div class="orb"></div><h3>Reproduce el contenido</h3><p>Tu clase, reunión o video. El texto aparece frase a frase con su hora.</p></div>
+      <div class="step glass reveal"><div class="orb"></div><h3>Finaliza y pregunta</h3><p>La sesión ya está guardada. Abre el asistente y pregunta lo que necesites.</p></div>
     </div>
   </div>
 </section>
@@ -390,9 +485,9 @@ a) Un planeta   b) Una estrella en el centro   c) Un satélite
 
 2. ¿En qué año comenzó la independencia de México?
 a) 1521   b) 1910   c) 1810</div>
-      <div class="who" style="color:var(--green)">RESPUESTA</div>
+      <div class="who" style="color:var(--mint)">RESPUESTA</div>
       <div class="ans" id="ans"><div>1. b) Una estrella en el centro</div><div>2. c) 1810</div></div>
-      <div class="input"><span>Pega aquí tus preguntas…</span><span class="btn btn-primary btn-sm" style="pointer-events:none">Responder</span></div>
+      <div class="input"><span>Pega aquí tus preguntas…</span><span class="btn btn-blue btn-sm" style="pointer-events:none">Responder ➤</span></div>
     </div>
   </div>
 </section>
@@ -421,10 +516,10 @@ a) 1521   b) 1910   c) 1810</div>
       <p>La transcripción ocurre completamente en tu computadora.</p>
     </div>
     <div class="privacy">
-      <div class="pv glass reveal"><div class="big">100 %</div><p>Procesamiento local. El audio no se envía a ningún servidor.</p></div>
-      <div class="pv glass reveal"><div class="big">0</div><p>Micrófonos usados. Sólo el sonido que reproduce Windows.</p></div>
-      <div class="pv glass reveal"><div class="big" style="color:var(--red)">●</div><p>Indicador visible siempre que la captura está activa.</p></div>
-      <div class="pv glass reveal"><div class="big">AES</div><p>Preguntas: sólo texto y sólo cuando tú lo pides. Claves cifradas.</p></div>
+      <div class="pv glass reveal"><div class="big chrome">100 %</div><p>Procesamiento local. El audio no se envía a ningún servidor.</p></div>
+      <div class="pv glass reveal"><div class="big chrome">0</div><p>Micrófonos usados. Sólo el sonido que reproduce Windows.</p></div>
+      <div class="pv glass reveal"><div class="big"><span class="rec"></span></div><p>Indicador visible siempre que la captura está activa.</p></div>
+      <div class="pv glass reveal"><div class="big chrome">AES</div><p>Preguntas: sólo texto y sólo cuando tú lo pides. Claves cifradas.</p></div>
     </div>
   </div>
 </section>
@@ -451,7 +546,7 @@ a) 1521   b) 1910   c) 1810</div>
 </section>
 
 <section id="faq">
-  <div class="wrap" style="max-width:820px">
+  <div class="wrap" style="max-width:840px">
     <div class="head reveal"><div class="eyebrow">FAQ</div><h2>Preguntas frecuentes</h2></div>
     <details class="glass reveal"><summary>¿Cómo consigo la contraseña de descarga?</summary><p>La descarga es privada. Pide la contraseña de acceso a quien te compartió esta página e introdúcela al pulsar <b>Descargar</b>.</p></details>
     <details class="glass reveal"><summary>¿Usa mi micrófono?</summary><p>No. Captura únicamente el audio que reproduce Windows por tus bocinas o audífonos (WASAPI Loopback).</p></details>
@@ -465,7 +560,7 @@ a) 1521   b) 1910   c) 1810</div>
 
 <div class="wrap">
   <div class="final glass reveal">
-    <img src="assets/logo-mark.svg" alt="Universal Transcript">
+    <img class="word" src="assets/logo-wordmark.svg" alt="Universal Transcript">
     <h2>Empieza a transcribir hoy</h2>
     <p>Descarga privada: introduce tu contraseña de acceso.</p>
     <div class="cta" style="justify-content:center">
@@ -478,7 +573,7 @@ a) 1521   b) 1910   c) 1810</div>
 
 <footer>
   <div class="bar glass">
-    <a class="brand" href="#" style="font-size:15px"><img src="assets/logo-mark.svg" alt="" style="width:26px;height:26px"><b>Universal<span> Transcript</span></b></a>
+    <a class="brand" href="#" style="font-size:15px"><img src="assets/logo-mark.svg" alt="" style="width:28px"><b>Universal<span> Transcript</span></b></a>
     <span>Hecho con Faster-Whisper y PySide6</span>
     <span>© 2026 Universal Transcript</span>
   </div>
@@ -487,7 +582,7 @@ a) 1521   b) 1910   c) 1810</div>
 <div class="modal" id="dlModal" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
   <form class="mcard glass" id="dlForm" autocomplete="off">
     <button type="button" class="mclose" id="dlClose" aria-label="Cerrar">×</button>
-    <img src="assets/logo-mark.svg" alt="">
+    <img class="appmini" src="assets/app-icon.png" alt="">
     <h3 id="dlTitle">Descarga protegida</h3>
     <p>Introduce la contraseña de acceso para descargar Universal Transcript para Windows.</p>
     <input class="pin" id="dlPin" type="password" inputmode="numeric" placeholder="••••" aria-label="Contraseña" required>
@@ -500,20 +595,36 @@ a) 1521   b) 1910   c) 1810</div>
 <script src="assets/download.js"></script>
 
 <script>
-// faint starfield
+// glossy bubbles drifting upwards (static when the user prefers reduced motion)
 (() => {
-  const c = document.getElementById('stars'), x = c.getContext('2d');
-  const draw = () => {
-    const d = devicePixelRatio || 1;
-    c.width = innerWidth * d; c.height = innerHeight * d; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
-    x.scale(d, d);
-    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < Math.round(innerWidth * innerHeight / 9000); i++) {
-      x.fillStyle = `rgba(255,255,255,${0.08 + r() * 0.35})`;
-      x.beginPath(); x.arc(r() * innerWidth, r() * innerHeight, r() < .9 ? .7 : 1.2, 0, 6.3); x.fill();
-    }
+  const c = document.getElementById('bubbles'), x = c.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, B = [];
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const make = (y) => ({x: rnd() * W, y: y ?? rnd() * H, r: 4 + Math.pow(rnd(), 2.4) * 34, v: .12 + rnd() * .3, w: rnd() * 6.28, a: .35 + rnd() * .45});
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px';
+    x.setTransform(d, 0, 0, d, 0, 0);
+    B = Array.from({length: Math.round(Math.min(18, W * H / 70000))}, () => make());
   };
-  draw(); addEventListener('resize', draw);
+  const bubble = b => {
+    const g = x.createRadialGradient(b.x, b.y, b.r * .2, b.x, b.y, b.r);
+    g.addColorStop(0, `rgba(255,255,255,${.015 * b.a})`); g.addColorStop(.8, `rgba(230,238,250,${.06 * b.a})`); g.addColorStop(1, `rgba(255,255,255,${.2 * b.a})`);
+    x.fillStyle = g; x.beginPath(); x.arc(b.x, b.y, b.r, 0, 6.283); x.fill();
+    const hx = b.x - b.r * .38, hy = b.y - b.r * .42, h = x.createRadialGradient(hx, hy, 0, hx, hy, b.r * .42);
+    h.addColorStop(0, `rgba(255,255,255,${.4 * b.a})`); h.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = h; x.beginPath(); x.arc(hx, hy, b.r * .42, 0, 6.283); x.fill();
+  };
+  const frame = () => {
+    x.clearRect(0, 0, W, H);
+    for (const b of B) {
+      if (!reduce) { b.y -= b.v; b.w += .006; b.x += Math.sin(b.w) * .15; if (b.y < -b.r * 2) Object.assign(b, make(H + b.r * 2)); }
+      bubble(b);
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  };
+  size(); frame(); addEventListener('resize', () => { size(); if (reduce) frame(); });
 })();
 
 const track = document.getElementById('track'); track.innerHTML += track.innerHTML;
