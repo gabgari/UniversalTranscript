@@ -1,4 +1,4 @@
-/* LiveTranscript — password-protected download.
+/* Universal Transcript — password-protected download.
  * The installer is stored only encrypted (AES-256-GCM, 64 MiB parts). The key is derived in the
  * browser from the password with PBKDF2-SHA256; the password itself is not stored anywhere. */
 const LTDownload = (() => {

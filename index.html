@@ -3,354 +3,307 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LiveTranscript — Todo lo que suena en tu PC, en texto. En vivo.</title>
-<meta name="description" content="LiveTranscript transcribe en tiempo real el audio de Windows (clases, reuniones, videos), detecta el idioma automáticamente y responde preguntas sobre lo que escuchaste. 100 % local, sin micrófono.">
-<meta name="theme-color" content="#3B5BEA">
+<title>Universal Transcript — Todo lo que suena en tu PC, en texto. En vivo.</title>
+<meta name="description" content="Universal Transcript transcribe en tiempo real el audio de Windows (clases, reuniones, videos) en cualquier idioma, en una ventana translúcida, y responde preguntas sobre lo que escuchaste. 100 % local, sin micrófono.">
+<meta name="theme-color" content="#0B0C10">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="LiveTranscript — Todo lo que suena en tu PC, en texto">
-<meta property="og:description" content="Transcripción en vivo del audio de Windows, detección automática de idioma y asistente de preguntas. 100 % local.">
-<meta property="og:image" content="https://gabgari.github.io/LiveTranscript/assets/og-image.png">
-<meta property="og:url" content="https://gabgari.github.io/LiveTranscript/">
+<meta property="og:title" content="Universal Transcript — Todo lo que suena en tu PC, en texto">
+<meta property="og:description" content="Transcripción en vivo del audio de Windows en cualquier idioma, ventana translúcida y asistente de preguntas. 100 % local.">
+<meta property="og:image" content="https://gabgari.github.io/UniversalTranscript/assets/og-image.png">
+<meta property="og:url" content="https://gabgari.github.io/UniversalTranscript/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
-  --blue:#4C8DFF; --violet:#7B5CFF; --aqua:#8FD3FF; --red:#FF4D5E; --green:#3EE6A8;
-  --text:#FFFFFF; --soft:rgba(240,246,255,.84); --faint:rgba(230,238,255,.64);
-  --font:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",Frutiger,"Frutiger Linotype",Univers,system-ui,-apple-system,Roboto,sans-serif;
+  --bg:#0B0C10; --bg2:#111319; --text:#F1F2F6; --soft:#B4B8C5; --faint:#7E8394;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.14);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));
+  --accent:#8FA8FF; --red:#FF5C66; --green:#4FE3AE;
+  --font:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;
   --mono:"Cascadia Code",Consolas,ui-monospace,monospace;
-  --glass:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,.08) 100%);
-  --edge:rgba(255,255,255,.55);
-  --shadow:0 30px 60px -28px rgba(18,16,96,.65),0 8px 20px -12px rgba(18,16,96,.35);
+  --r:20px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--text);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;background:#3B5BEA}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img,video{max-width:100%;display:block}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px;position:relative}
 
-/* ---------- sky ---------- */
-.sky{position:fixed;inset:0;z-index:-3;
+/* ---------- space backdrop ---------- */
+.space{position:fixed;inset:0;z-index:-2;
   background:
-    radial-gradient(1100px 700px at 8% -12%,rgba(170,218,255,.95) 0%,rgba(143,211,255,.35) 35%,transparent 62%),
-    radial-gradient(900px 760px at 105% 12%,rgba(190,170,255,.85) 0%,rgba(123,92,255,.25) 40%,transparent 64%),
-    radial-gradient(900px 600px at 50% 115%,rgba(123,92,255,.9) 0%,transparent 65%),
-    linear-gradient(180deg,#3D86F5 0%,#3F6FF0 30%,#4E58E6 62%,#4A3BC6 100%)}
-.rays{position:fixed;inset:-20% -10% auto -10%;height:120vh;z-index:-2;pointer-events:none;opacity:.35;
-  background:repeating-conic-gradient(from 200deg at 12% 0%,rgba(255,255,255,.22) 0deg 3deg,transparent 3deg 11deg);
-  mask-image:radial-gradient(ellipse at 12% 0%,#000 0%,transparent 60%);-webkit-mask-image:radial-gradient(ellipse at 12% 0%,#000 0%,transparent 60%);
-  animation:rays 40s linear infinite alternate}
-@keyframes rays{to{transform:rotate(6deg)}}
-.bubbles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.bubble{position:absolute;bottom:-160px;border-radius:50%;
-  background:
-    radial-gradient(circle at 30% 26%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.35) 13%,transparent 24%),
-    radial-gradient(circle at 70% 78%,rgba(255,255,255,.4) 0,transparent 30%),
-    radial-gradient(circle at 50% 50%,rgba(143,211,255,.06) 55%,rgba(255,255,255,.38) 72%,rgba(190,170,255,.45) 100%);
-  border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 18px rgba(255,255,255,.25);
-  animation:rise linear infinite}
-@keyframes rise{0%{transform:translate(0,0) scale(.9);opacity:0}10%{opacity:1}50%{transform:translate(30px,-55vh) scale(1)}100%{transform:translate(-20px,-120vh) scale(1.05);opacity:0}}
+    radial-gradient(900px 520px at 12% -8%,rgba(76,111,255,.18),transparent 65%),
+    radial-gradient(800px 600px at 100% 30%,rgba(123,92,255,.12),transparent 65%),
+    radial-gradient(900px 500px at 50% 120%,rgba(76,111,255,.10),transparent 60%),
+    linear-gradient(180deg,#0D0E13 0%,#0B0C10 60%,#090A0D 100%)}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
 
-/* ---------- liquid glass ---------- */
-.glass{position:relative;background:var(--glass);border:1px solid var(--edge);border-radius:28px;
-  -webkit-backdrop-filter:blur(22px) saturate(185%) brightness(1.06);backdrop-filter:blur(22px) saturate(185%) brightness(1.06);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 30px rgba(255,255,255,.08),var(--shadow);
-  overflow:hidden;isolation:isolate}
-.glass::before{content:"";position:absolute;left:0;right:0;top:0;height:52%;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.10) 70%,rgba(255,255,255,0) 100%);
-  border-radius:28px 28px 55% 55% / 28px 28px 26px 26px}
-.glass::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.22),transparent 45%),radial-gradient(80% 60% at 100% 100%,rgba(143,211,255,.18),transparent 55%)}
-.glass.dark{background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(16,22,80,.42) 22%,rgba(14,16,70,.55) 100%)}
+/* ---------- glass ---------- */
+.glass{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
+  -webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 60px -30px rgba(0,0,0,.8)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%)}
 
 /* ---------- buttons ---------- */
-.btn{position:relative;display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:13px 24px;font-weight:700;font-size:16px;font-family:var(--font);
-  white-space:nowrap;cursor:pointer;border:1px solid rgba(255,255,255,.7);transition:transform .18s,filter .2s,box-shadow .2s;overflow:hidden;isolation:isolate;
-  text-shadow:0 1px 1px rgba(10,20,90,.45)}
-.btn::before{content:"";position:absolute;left:6px;right:6px;top:2px;height:48%;border-radius:999px 999px 40% 40%/999px 999px 14px 14px;z-index:-1;
-  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.15))}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
-.btn:active{transform:translateY(0)}
-.btn:disabled{filter:saturate(.4) brightness(.9);cursor:wait}
-.btn-aqua{color:#fff;background:linear-gradient(180deg,#7EB6FF 0%,#4C8DFF 46%,#3C6CF2 54%,#7B5CFF 100%);
-  box-shadow:inset 0 -10px 18px rgba(123,92,255,.55),inset 0 1px 0 #fff,0 14px 30px -10px rgba(40,50,200,.85),0 0 0 4px rgba(255,255,255,.14)}
-.btn-aqua:hover{box-shadow:inset 0 -10px 18px rgba(123,92,255,.55),inset 0 1px 0 #fff,0 18px 40px -10px rgba(40,50,200,.95),0 0 0 6px rgba(255,255,255,.2),0 0 30px rgba(143,211,255,.6)}
-.btn-glass{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.1));
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 24px -12px rgba(18,16,96,.6)}
-.btn-sm{padding:9px 18px;font-size:14px}
-.win-ico{width:18px;height:18px;filter:drop-shadow(0 1px 1px rgba(0,0,60,.4))}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:12px;padding:12px 22px;font:600 15.5px var(--font);
+  border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .15s,background .2s,box-shadow .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(180deg,#FFFFFF,#D9DCE4);color:#0E0F13;box-shadow:0 10px 30px -12px rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.12)}
+.btn-primary:hover{box-shadow:0 14px 36px -12px rgba(255,255,255,.45)}
+.btn-primary:disabled{opacity:.6;cursor:wait}
+.btn-ghost{background:rgba(255,255,255,.05);border-color:var(--line2);color:var(--text)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+.btn-sm{padding:9px 16px;font-size:14px;border-radius:10px}
+.win-ico{width:17px;height:17px}
 
 /* ---------- nav ---------- */
-nav{position:sticky;top:14px;z-index:50;margin:14px auto 0;max-width:1180px;padding:0 24px}
-nav .bar{display:flex;align-items:center;gap:26px;height:64px;padding:0 10px 0 18px;border-radius:999px}
-nav .bar::before{border-radius:999px 999px 40% 40%/999px 999px 18px 18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.2px;text-shadow:0 1px 2px rgba(10,20,90,.35)}
-.brand img{width:36px;height:36px;filter:drop-shadow(0 4px 8px rgba(20,20,120,.45))}
-.brand span{font-weight:400;opacity:.9}
-.links{display:flex;gap:22px;margin-left:auto;font-size:15px;color:var(--soft);font-weight:600}
-.links a:hover{color:#fff;text-shadow:0 0 12px rgba(255,255,255,.7)}
+nav{position:sticky;top:12px;z-index:50;max-width:1160px;margin:12px auto 0;padding:0 24px}
+nav .bar{display:flex;align-items:center;gap:26px;height:62px;padding:0 10px 0 16px;border-radius:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;letter-spacing:-.2px}
+.brand img{width:34px;height:34px}
+.brand span{font-weight:400;color:var(--soft)}
+.links{display:flex;gap:24px;margin-left:auto;font-size:14.5px;color:var(--soft)}
+.links a:hover{color:var(--text)}
 
 /* ---------- hero ---------- */
-.hero{padding:70px 0 30px;position:relative}
-.hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700}
-.pill::before{border-radius:999px 999px 40% 40%/999px 999px 12px 12px}
-.dot{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#FF7A86 30%,var(--red) 70%);
-  box-shadow:0 0 0 0 rgba(255,77,94,.6);animation:pulse 1.6s infinite;flex:none}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,94,.65)}70%{box-shadow:0 0 0 11px rgba(255,77,94,0)}100%{box-shadow:0 0 0 0 rgba(255,77,94,0)}}
-h1{font-size:clamp(42px,5.8vw,72px);line-height:1.03;letter-spacing:-1.6px;margin:22px 0 20px;font-weight:800;
-  text-shadow:0 2px 0 rgba(255,255,255,.15),0 10px 30px rgba(20,20,110,.35)}
-.shine{background:linear-gradient(180deg,#FFFFFF 0%,#D6ECFF 45%,#B7A8FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 18px rgba(143,211,255,.55))}
-.lead{font-size:20px;color:var(--soft);max-width:560px;margin:0 0 30px;text-shadow:0 1px 2px rgba(10,20,90,.3)}
-.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.meta{margin-top:20px;font-size:14px;color:var(--soft);display:flex;gap:10px;flex-wrap:wrap}
-.meta span{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.hero{padding:84px 0 60px;overflow-x:clip}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;font-size:13.5px;color:var(--soft);
+  background:rgba(255,255,255,.04);border:1px solid var(--line2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,92,102,.6);animation:pulse 1.8s infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,92,102,.55)}70%{box-shadow:0 0 0 9px rgba(255,92,102,0)}100%{box-shadow:0 0 0 0 rgba(255,92,102,0)}}
+h1{font-size:clamp(40px,5.4vw,66px);line-height:1.05;letter-spacing:-1.8px;margin:22px 0 20px;font-weight:700}
+.silver{background:linear-gradient(180deg,#FFFFFF 10%,#A9AFBF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--soft);max-width:540px;margin:0 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.meta{margin-top:22px;font-size:13.5px;color:var(--faint);display:flex;gap:18px;flex-wrap:wrap}
+.meta b{color:var(--soft);font-weight:600}
 
 /* demo window */
 .demo{position:relative}
-.orb{position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
-.orb.o1{width:220px;height:220px;right:-60px;top:-70px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(143,211,255,.5) 30%,rgba(123,92,255,.25) 65%,transparent 72%)}
-.orb.o2{width:140px;height:140px;left:-50px;bottom:-40px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),rgba(190,170,255,.55) 35%,rgba(76,141,255,.2) 65%,transparent 72%)}
-.ov-bar{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid rgba(255,255,255,.18)}
-.ov-bar .t{font-weight:800;font-size:15px}
-.badge{white-space:nowrap;font-size:13px;font-weight:800;color:#fff;padding:4px 12px;border-radius:999px;transition:all .4s;
-  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(76,141,255,.55));border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 #fff}
-.badge.es{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(123,92,255,.6))}
-.ov-tools{margin-left:auto;display:flex;gap:16px;color:rgba(255,255,255,.8);font-size:15px}
-.ov-body{padding:18px 22px 24px;min-height:340px;font-size:17px}
-.seg{display:flex;gap:14px;margin:0 0 12px;opacity:0;transform:translateY(6px);transition:all .35s}
+.demo::before{content:"";position:absolute;inset:-60px;z-index:-1;background:radial-gradient(closest-side,rgba(110,130,255,.16),transparent);filter:blur(20px)}
+.ov{border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(30,32,40,.62),rgba(18,19,25,.55))}
+.ov-bar{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.ov-bar .t{font-weight:600;font-size:14.5px}
+.badge{white-space:nowrap;font-size:12.5px;font-weight:600;color:#D8E0FF;background:rgba(143,168,255,.16);border:1px solid rgba(143,168,255,.3);padding:3px 11px;border-radius:999px;transition:all .3s}
+.ov-tools{margin-left:auto;display:flex;gap:15px;color:var(--faint);font-size:14px}
+.ov-body{padding:18px 22px 10px;min-height:300px;font-size:16.5px}
+.seg{display:flex;gap:14px;margin:0 0 11px;opacity:0;transform:translateY(5px);transition:all .35s}
 .seg.show{opacity:1;transform:none}
-.ts{font-family:var(--mono);font-size:12.5px;color:rgba(200,220,255,.7);padding-top:4px;flex:none}
-.tx{text-shadow:0 1px 2px rgba(0,0,40,.35)}
-.lang{font-size:12px;font-weight:800;color:#BFE3FF;letter-spacing:.8px;margin:6px 0 6px;opacity:0;transition:opacity .3s}
+.ts{font-family:var(--mono);font-size:12px;color:var(--faint);padding-top:4px;flex:none}
+.lang{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:1px;margin:6px 0;opacity:0;transition:opacity .3s}
 .lang.show{opacity:1}
-.caret{display:inline-block;width:2px;height:1.05em;background:#BFE3FF;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.chip-float{position:absolute;padding:11px 16px;border-radius:18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
-.chip-float::before{border-radius:18px 18px 50% 50%/18px 18px 12px 12px}
-.chip-float.c1{left:-38px;bottom:-26px}
-.chip-float.c2{right:-26px;top:-26px}
-.ok{color:#9BFFD6;font-weight:900;text-shadow:0 0 10px rgba(62,230,168,.8)}
-
-/* glossy wave divider */
-.waves{position:relative;height:110px;margin-top:20px;pointer-events:none}
-.waves svg{position:absolute;inset:0;width:100%;height:100%}
+.ov-foot{display:flex;justify-content:flex-end;gap:16px;padding:10px 18px 14px;font-size:12px;color:var(--faint)}
+.mini{display:flex;align-items:center;gap:8px}
+.mini i{display:block;width:70px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--v),rgba(255,255,255,.18) var(--v))}
 
 /* sources */
-.sources{padding:0 0 50px}
-.sources p{text-align:center;color:var(--soft);font-size:13px;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 14px;font-weight:700}
-.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);padding:12px 0 22px}
-.track{display:flex;gap:14px;width:max-content;animation:scroll 34s linear infinite}
-.chip{padding:11px 20px;border-radius:999px;font-weight:700;font-size:15px}
-.chip::before{border-radius:999px 999px 40% 40%/999px 999px 12px 12px}
+.sources{padding:10px 0 40px}
+.sources p{text-align:center;color:var(--faint);font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 16px}
+.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.track{display:flex;gap:36px;width:max-content;animation:scroll 40s linear infinite;color:var(--soft);font-size:15px;font-weight:500}
+.track span{opacity:.75}
 @keyframes scroll{to{transform:translateX(-50%)}}
 
 /* sections */
-section{padding:80px 0}
-.sec-head{text-align:center;max-width:740px;margin:0 auto 50px}
-.kicker{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:800;font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase;
-  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
-h2{font-size:clamp(32px,4.2vw,50px);line-height:1.08;letter-spacing:-1px;margin:16px 0 14px;font-weight:800;text-shadow:0 8px 26px rgba(20,20,110,.35)}
-.sec-head p,.p-lead{color:var(--soft);font-size:18px;margin:0}
+section{padding:86px 0}
+.head{max-width:700px;margin:0 auto 48px;text-align:center}
+.eyebrow{font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:600}
+h2{font-size:clamp(30px,3.8vw,44px);line-height:1.12;letter-spacing:-1px;margin:12px 0 14px;font-weight:700}
+.head p,.p-lead{color:var(--soft);font-size:17.5px;margin:0}
+.divider{height:1px;max-width:1160px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
 
-.video-frame{max-width:1000px;margin:0 auto;padding:12px;border-radius:34px}
-.video-frame::before{border-radius:34px 34px 50% 50%/34px 34px 30px 30px}
-.video-frame video{border-radius:24px;width:100%;box-shadow:0 10px 30px -10px rgba(0,0,60,.6)}
+.video-frame{max-width:960px;margin:0 auto;padding:10px;border-radius:22px}
+.video-frame video{border-radius:14px;width:100%}
 
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.card{padding:28px;transition:transform .3s}
-.card:hover{transform:translateY(-6px)}
-.orbicon{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:26px;margin-bottom:18px;position:relative;
-  background:radial-gradient(circle at 50% 120%,rgba(143,211,255,.9),transparent 60%),linear-gradient(180deg,#6FA6FF,#5B5CF0 60%,#7B5CFF);
-  border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 -6px 12px rgba(60,30,180,.5),0 10px 20px -8px rgba(30,30,140,.7)}
-.orbicon::after{content:"";position:absolute;left:10%;right:10%;top:4%;height:46%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.1))}
-.orbicon span{position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,60,.35))}
-.card h3{margin:0 0 8px;font-size:20px}
-.card p{margin:0;color:var(--soft);font-size:15.5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{padding:26px;transition:border-color .25s,transform .25s}
+.card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-3px)}
+.icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;margin-bottom:16px;color:var(--text);
+  background:rgba(255,255,255,.05);border:1px solid var(--line2)}
+.icon svg{width:21px;height:21px}
+.card h3{margin:0 0 8px;font-size:17.5px;font-weight:600}
+.card p{margin:0;color:var(--soft);font-size:15px}
 
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
-.step{padding:26px}
-.step .n{counter-increment:s;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;margin-bottom:14px;position:relative;
-  background:linear-gradient(180deg,#8EC1FF,#4C8DFF 50%,#7B5CFF);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 -5px 10px rgba(60,30,180,.5),0 8px 16px -6px rgba(30,30,140,.8)}
-.step .n::before{content:counter(s);position:relative;z-index:1;text-shadow:0 1px 1px rgba(0,0,60,.5)}
-.step .n::after{content:"";position:absolute;left:12%;right:12%;top:5%;height:45%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.1))}
-.step h3{margin:0 0 6px;font-size:18px}
-.step p{margin:0;color:var(--soft);font-size:15px}
+/* translucent section */
+.trans{display:grid;grid-template-columns:1fr 1.15fr;gap:52px;align-items:center}
+.controls{margin-top:26px;display:grid;gap:14px}
+.ctl{padding:16px 18px;border-radius:14px}
+.ctl b{display:block;font-size:15px;margin-bottom:4px}
+.ctl span{color:var(--soft);font-size:14.5px}
+.shots-pair{position:relative;min-height:380px}
+.shots-pair figure{margin:0;position:absolute;width:78%;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 60px -25px rgba(0,0,0,.9)}
+.shots-pair .a{top:0;left:0}
+.shots-pair .b{bottom:0;right:0}
+.shots-pair figcaption{position:absolute;left:12px;bottom:10px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px}
 
-.qa{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-.qa ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
-.qa li{display:flex;gap:12px;color:var(--soft);font-size:16px}
-.qa li::before{content:"✓";color:#9BFFD6;font-weight:900;text-shadow:0 0 10px rgba(62,230,168,.8)}
-.chat{padding:24px}
-.who{font-size:11.5px;font-weight:900;letter-spacing:1.2px;color:rgba(220,232,255,.75);margin-bottom:6px}
-.q{color:rgba(235,242,255,.85);font-size:15px;white-space:pre-line;margin-bottom:16px}
-.ans{border-radius:18px;padding:15px 20px;font-weight:800;font-size:19px;opacity:0;transform:scale(.94);transition:all .5s cubic-bezier(.2,1.5,.4,1);
-  background:linear-gradient(180deg,rgba(190,255,230,.55),rgba(62,230,168,.28));border:1px solid rgba(200,255,235,.8);
-  box-shadow:inset 0 1px 0 #fff,0 0 30px rgba(62,230,168,.35);color:#fff;text-shadow:0 1px 2px rgba(0,60,40,.5)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{padding:24px;counter-increment:s}
+.step h3::before{content:"0" counter(s);display:block;font-weight:400;font-family:var(--mono);font-size:13px;color:var(--accent);margin-bottom:12px}
+.step h3{margin:0 0 6px;font-size:16.5px;font-weight:600}
+.step p{margin:0;color:var(--soft);font-size:14.5px}
+
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+.qa ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:11px}
+.qa li{display:flex;gap:12px;color:var(--soft)}
+.qa li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:10px}
+.chat{padding:22px}
+.who{font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--faint);margin-bottom:6px}
+.q{color:var(--soft);font-size:14.5px;white-space:pre-line;margin-bottom:16px}
+.ans{border-radius:12px;padding:14px 18px;font-weight:700;font-size:18px;background:rgba(79,227,174,.09);border:1px solid rgba(79,227,174,.35);
+  color:#E9FFF6;opacity:0;transform:translateY(6px);transition:all .5s ease}
 .ans.show{opacity:1;transform:none}
-.ans div+div{margin-top:6px}
-.input{margin-top:16px;border-radius:16px;padding:8px 8px 8px 16px;color:rgba(230,238,255,.7);font-size:14px;display:flex;justify-content:space-between;align-items:center;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4)}
+.ans div+div{margin-top:5px}
+.input{margin-top:14px;border:1px solid var(--line2);border-radius:12px;padding:8px 8px 8px 14px;color:var(--faint);font-size:14px;display:flex;justify-content:space-between;align-items:center}
 
-.gallery{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
-.shot{margin:0;padding:10px;border-radius:26px}
-.shot::before{border-radius:26px 26px 50% 50%/26px 26px 22px 22px}
-.shot img{border-radius:16px;box-shadow:0 10px 24px -10px rgba(0,0,60,.6)}
-.shot figcaption{padding:12px 8px 4px;color:var(--soft);font-size:14px;font-weight:600}
-.stack{display:grid;gap:20px}
+.gallery{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.shot{margin:0;padding:8px;border-radius:18px}
+.shot img{border-radius:11px}
+.shot figcaption{padding:10px 6px 2px;color:var(--soft);font-size:13.5px}
+.stack{display:grid;gap:16px}
 
-.privacy{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.pv{padding:26px}
-.pv .big{font-size:34px;font-weight:900;margin-bottom:6px;text-shadow:0 0 20px rgba(143,211,255,.8)}
-.pv p{margin:0;color:var(--soft);font-size:15px}
+.privacy{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pv{padding:24px}
+.pv .big{font-size:30px;font-weight:700;margin-bottom:6px;letter-spacing:-.5px}
+.pv p{margin:0;color:var(--soft);font-size:14.5px}
 
-.specs{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
-.spec-card{padding:8px 26px}
-table{width:100%;border-collapse:collapse;font-size:15.5px}
-td{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.2);vertical-align:top}
+.specs{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:start}
+.spec-card{padding:6px 24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:13px 0;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-td:first-child{color:var(--faint);width:40%;font-weight:600}
+td:first-child{color:var(--faint);width:38%}
 
-details{padding:18px 24px;margin-bottom:14px;border-radius:22px}
-details::before{border-radius:22px 22px 50% 50%/22px 22px 18px 18px}
-summary{cursor:pointer;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details{padding:18px 22px;margin-bottom:12px;border-radius:16px}
+summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:22px;line-height:1;opacity:.85}
+summary::after{content:"+";font-size:20px;line-height:1;color:var(--faint)}
 details[open] summary::after{content:"–"}
 details p{color:var(--soft);margin:12px 0 0}
-details code{font-family:var(--mono);background:rgba(255,255,255,.18);padding:2px 7px;border-radius:7px;font-size:14px}
-details a{color:#D6ECFF;text-decoration:underline}
+details code{font-family:var(--mono);background:rgba(255,255,255,.07);padding:2px 7px;border-radius:6px;font-size:13.5px}
+details a{color:var(--accent)}
 
-.final{text-align:center;padding:80px 24px;border-radius:40px}
-.final::before{border-radius:40px 40px 50% 50%/40px 40px 40px 40px}
-.final .logo{width:110px;margin:0 auto 26px;filter:drop-shadow(0 18px 26px rgba(20,20,130,.55));animation:bob 5s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px)}}
-.final p{color:var(--soft);font-size:18px;margin:0 0 30px}
-footer{margin:70px auto 30px;max-width:1180px;padding:0 24px}
-footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 26px;border-radius:999px;color:var(--soft);font-size:14px}
-footer .bar::before{border-radius:999px 999px 40% 40%/999px 999px 16px 16px}
+.final{text-align:center;padding:76px 24px;border-radius:28px}
+.final img{width:96px;margin:0 auto 24px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.final p{color:var(--soft);font-size:17px;margin:0 0 28px}
+footer{max-width:1160px;margin:70px auto 30px;padding:0 24px}
+footer .bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 22px;border-radius:16px;color:var(--faint);font-size:13.5px}
 
 /* modal */
-.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(40,40,140,.35);
-  -webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
-.modal.open{display:grid;animation:fade .25s ease}
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(5,6,9,.62);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal.open{display:grid;animation:fade .2s ease}
 @keyframes fade{from{opacity:0}}
-.mcard{width:min(450px,100%);padding:32px;text-align:center;border-radius:32px;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{transform:scale(.92);opacity:0}}
-.mcard img{width:70px;margin:0 auto 14px;filter:drop-shadow(0 10px 16px rgba(20,20,130,.5))}
-.mcard h3{margin:0 0 6px;font-size:24px}
-.mcard p{margin:0 0 20px;color:var(--soft);font-size:15px}
-.mclose{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.6);color:#fff;font-size:18px;cursor:pointer;
-  background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1))}
-.pin{width:100%;font:800 28px var(--font);letter-spacing:12px;text-align:center;padding:14px;border-radius:18px;color:#fff;outline:none;
-  background:rgba(10,14,70,.25);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 2px 8px rgba(0,0,50,.35)}
-.pin::placeholder{color:rgba(255,255,255,.5)}
-.pin:focus{border-color:#fff;box-shadow:inset 0 2px 8px rgba(0,0,50,.35),0 0 0 5px rgba(143,211,255,.35)}
-.pin.bad{border-color:#FFB3BA;animation:shake .35s}
+.mcard{width:min(430px,100%);padding:32px;text-align:center;border-radius:22px;background:linear-gradient(180deg,rgba(32,34,42,.88),rgba(18,19,24,.9))}
+.mcard img{width:64px;margin:0 auto 16px}
+.mcard h3{margin:0 0 6px;font-size:22px;font-weight:700}
+.mcard p{margin:0 0 20px;color:var(--soft);font-size:14.5px}
+.mclose{position:absolute;top:12px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--soft);font-size:16px;cursor:pointer}
+.pin{width:100%;font:700 26px var(--font);letter-spacing:12px;text-align:center;padding:13px;border-radius:12px;color:#fff;outline:none;
+  background:rgba(0,0,0,.35);border:1px solid var(--line2)}
+.pin::placeholder{color:rgba(255,255,255,.3)}
+.pin:focus{border-color:rgba(143,168,255,.7);box-shadow:0 0 0 4px rgba(143,168,255,.15)}
+.pin.bad{border-color:rgba(255,92,102,.7);animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
-.mcard .btn{width:100%;justify-content:center;margin-top:16px}
-.mmsg{min-height:22px;margin-top:12px;font-size:14px;color:var(--soft);font-weight:600}
-.mmsg.err{color:#FFD0D5}.mmsg.ok{color:#B8FFE2}
-.pbar{height:12px;border-radius:99px;overflow:hidden;margin-top:16px;display:none;background:rgba(10,14,70,.3);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 2px 4px rgba(0,0,50,.4)}
-.pbar>i{display:block;height:100%;width:0;border-radius:99px;transition:width .2s;
-  background:linear-gradient(180deg,#B8F0FF 0%,#4C8DFF 50%,#7B5CFF 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-.mnote{font-size:12.5px;color:var(--faint);margin-top:14px}
+.mcard .btn{width:100%;justify-content:center;margin-top:14px}
+.mmsg{min-height:22px;margin-top:12px;font-size:14px;color:var(--soft)}
+.mmsg.err{color:#FF9AA2}.mmsg.ok{color:var(--green)}
+.pbar{height:6px;border-radius:99px;overflow:hidden;margin-top:16px;display:none;background:rgba(255,255,255,.08)}
+.pbar>i{display:block;height:100%;width:0;border-radius:99px;transition:width .2s;background:linear-gradient(90deg,#FFFFFF,var(--accent))}
+.mnote{font-size:12px;color:var(--faint);margin-top:14px}
 
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 
 @media (max-width:960px){
-  .hero .wrap,.qa,.gallery,.specs{grid-template-columns:1fr}
+  .hero .wrap,.qa,.gallery,.specs,.trans{grid-template-columns:minmax(0,1fr)}
   .grid{grid-template-columns:1fr 1fr}
   .steps,.privacy{grid-template-columns:1fr 1fr}
   .links{display:none}
-  .chip-float,.orb{display:none}
+  .shots-pair{min-height:300px}
 }
 @media (max-width:620px){
-  .grid,.steps,.privacy{grid-template-columns:1fr}
+  .grid,.steps,.privacy{grid-template-columns:minmax(0,1fr)}
   nav .btn{display:none}
-  h1{letter-spacing:-.8px}
   .ov-tools span:nth-child(n+3){display:none}
+  .ov-foot{gap:6px 12px;padding:10px 14px 14px;flex-wrap:wrap;justify-content:center;font-size:11.5px}
+  .ov-foot .mini{white-space:nowrap}
+  .ov-foot .mini i{width:44px}
+  .shots-pair{min-height:240px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.ans{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="sky"></div><div class="rays"></div><div class="bubbles" id="bubbles"></div>
+<div class="space"></div><canvas id="stars"></canvas>
 
 <nav>
   <div class="bar glass">
-    <a class="brand" href="#"><img src="assets/logo-mark.svg" alt=""><b>Live<span>Transcript</span></b></a>
+    <a class="brand" href="#"><img src="assets/logo-mark.svg" alt=""><b>Universal<span> Transcript</span></b></a>
     <div class="links">
       <a href="#funciones">Funciones</a>
-      <a href="#como">Cómo funciona</a>
+      <a href="#translucida">Interfaz</a>
       <a href="#preguntas">Preguntas</a>
       <a href="#privacidad">Privacidad</a>
       <a href="#faq">FAQ</a>
     </div>
-    <a class="btn btn-aqua btn-sm" href="#descargar" data-download>Descargar</a>
+    <a class="btn btn-primary btn-sm" href="#descargar" data-download>Descargar</a>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap">
     <div>
-      <span class="pill glass"><span class="dot"></span>Transcripción en vivo · 100 % local</span>
-      <h1>Todo lo que suena en tu PC, <span class="shine">en texto.</span> En vivo.</h1>
-      <p class="lead">Clases, reuniones, videos o podcasts: LiveTranscript escucha el audio de Windows, detecta el idioma
-        y lo convierte en texto al instante en una ventana flotante. Después, pregúntale lo que quieras sobre lo que escuchaste.</p>
+      <span class="tag"><span class="dot"></span>Transcripción en vivo · cualquier idioma · 100 % local</span>
+      <h1>Todo lo que suena en tu PC, <span class="silver">en texto.</span> En vivo.</h1>
+      <p class="lead">Clases, reuniones, videos o podcasts. Universal Transcript escucha el audio de Windows, reconoce el idioma
+        y lo escribe al instante en una ventana translúcida sobre tus aplicaciones. Después, pregúntale sobre lo que escuchaste.</p>
       <div class="cta">
-        <a class="btn btn-aqua" href="#descargar" data-download>
+        <a class="btn btn-primary" href="#descargar" data-download>
           <svg class="win-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm8.5-1.2L21 3v8.5h-9.5V4.3ZM3 12.5h7.5v7.1L3 18.5v-6Zm8.5 0H21V21l-9.5-1.3v-7.2Z"/></svg>
           Descargar para Windows</a>
-        <a class="btn btn-glass" href="#promo">▶ Ver promocional</a>
+        <a class="btn btn-ghost" href="#promo">Ver promocional</a>
       </div>
-      <div class="meta"><span>🔒 Descarga privada con contraseña</span><span>Windows 10/11 · 64 bits</span><span>v1.0.0 · 209 MB</span></div>
+      <div class="meta"><span><b>Descarga privada</b> con contraseña</span><span>Windows 10/11 · 64 bits</span><span>v1.1.0 · 210 MB</span></div>
     </div>
 
     <div class="demo reveal">
-      <div class="orb o1"></div><div class="orb o2"></div>
-      <div class="glass dark" aria-label="Demostración de la ventana flotante">
+      <div class="ov glass" aria-label="Demostración de la ventana flotante">
         <div class="ov-bar">
           <span class="dot"></span><span class="t">Capturando</span>
           <span class="badge" id="badge">Inglés · en</span>
-          <span class="ov-tools"><span>❓</span><span>❚❚</span><span>⧉</span><span>⌫</span><span>—</span></span>
+          <span class="ov-tools"><span>?</span><span>❚❚</span><span>⧉</span><span>◐</span><span>—</span></span>
         </div>
         <div class="ov-body" id="demo"></div>
+        <div class="ov-foot">
+          <span class="mini">Transparencia <i style="--v:60%"></i> 60 %</span>
+          <span class="mini">Opacidad <i style="--v:100%"></i> 100 %</span>
+        </div>
       </div>
-      <div class="chip-float glass c1"><span class="ok">✓</span> Guardado en TXT · MD · SRT</div>
-      <div class="chip-float glass c2">🌐 Idioma detectado automáticamente</div>
     </div>
-  </div>
-  <div class="waves" aria-hidden="true">
-    <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      </defs>
-      <path d="M0 60 C 240 10, 480 110, 720 56 S 1200 10, 1440 52" fill="none" stroke="url(#wg)" stroke-width="2"/>
-      <path d="M0 76 C 260 34, 520 118, 760 72 S 1220 26, 1440 74" fill="none" stroke="url(#wg)" stroke-width="1.2" opacity=".7"/>
-      <path d="M0 92 C 300 54, 560 116, 820 88 S 1240 50, 1440 92 L1440 110 L0 110Z" fill="#fff" opacity=".06"/>
-    </svg>
   </div>
 </header>
 
 <div class="sources">
   <p>Funciona con todo lo que suena en tu computadora</p>
   <div class="marquee"><div class="track" id="track">
-    <span class="chip glass">YouTube</span><span class="chip glass">Google Meet</span><span class="chip glass">Zoom</span><span class="chip glass">Microsoft Teams</span>
-    <span class="chip glass">Clases en línea</span><span class="chip glass">Google Forms con video</span><span class="chip glass">Podcasts</span><span class="chip glass">Webinars</span>
-    <span class="chip glass">Videos locales</span><span class="chip glass">Spotify</span><span class="chip glass">VLC</span><span class="chip glass">Cualquier navegador</span>
+    <span>YouTube</span><span>Google Meet</span><span>Zoom</span><span>Microsoft Teams</span><span>Clases en línea</span>
+    <span>Google Forms con video</span><span>Podcasts</span><span>Webinars</span><span>Videos locales</span><span>Spotify</span><span>Cualquier navegador</span>
   </div></div>
 </div>
 
+<div class="divider"></div>
+
 <section id="promo">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Promocional</span>
-      <h2>Míralo en acción en 20 segundos</h2>
+    <div class="head reveal">
+      <div class="eyebrow">Promocional</div>
+      <h2>Míralo en acción</h2>
       <p>Escucha, transcribe y responde. Sin configurar nada.</p>
     </div>
     <div class="video-frame glass reveal">
@@ -361,33 +314,58 @@ footer .bar::before{border-radius:999px 999px 40% 40%/999px 999px 16px 16px}
 
 <section id="funciones">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Funciones</span>
-      <h2>Todo lo necesario. Nada que estorbe.</h2>
-      <p>Una app ligera de escritorio, hecha para trabajar mientras usas cualquier otra aplicación.</p>
+    <div class="head reveal">
+      <div class="eyebrow">Funciones</div>
+      <h2>Precisa, discreta y local</h2>
+      <p>Una herramienta de escritorio pensada para trabajar mientras usas cualquier otra aplicación.</p>
     </div>
     <div class="grid">
-      <div class="card glass reveal"><div class="orbicon"><span>🔊</span></div><h3>Audio del sistema</h3><p>Captura directamente la salida de sonido de Windows (WASAPI Loopback). Nunca usa tu micrófono.</p></div>
-      <div class="card glass reveal"><div class="orbicon"><span>🌐</span></div><h3>Detecta el idioma</h3><p>Inglés en inglés, español en español… Detecta cada fragmento automáticamente y nunca traduce.</p></div>
-      <div class="card glass reveal"><div class="orbicon"><span>🪟</span></div><h3>Ventana flotante</h3><p>Siempre visible, arrastrable y redimensionable. No roba el foco: sigue escribiendo en tu navegador.</p></div>
-      <div class="card glass reveal"><div class="orbicon"><span>💾</span></div><h3>Guardado automático</h3><p>Cada frase se guarda al instante en TXT, Markdown y subtítulos SRT. Si se cierra, no pierdes nada.</p></div>
-      <div class="card glass reveal"><div class="orbicon"><span>❓</span></div><h3>Asistente de preguntas</h3><p>Pega preguntas de opción múltiple y obtén sólo la respuesta correcta, basada en lo que escuchaste.</p></div>
-      <div class="card glass reveal"><div class="orbicon"><span>⚡</span></div><h3>Rápido en cualquier PC</h3><p>Motor Faster-Whisper optimizado. Usa tu GPU NVIDIA si la tienes y funciona perfecto sólo con CPU.</p></div>
+      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg></div>
+        <h3>Audio del sistema</h3><p>Captura la salida de sonido de Windows (WASAPI Loopback). Nunca usa tu micrófono.</p></div>
+      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>Cualquier idioma</h3><p>Detecta el idioma de cada frase automáticamente. Inglés en inglés, español en español; nunca traduce.</p></div>
+      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></svg></div>
+        <h3>Ventana translúcida</h3><p>Flota sobre tus apps sin robar el foco. Transparencia y opacidad ajustables por separado.</p></div>
+      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg></div>
+        <h3>Guardado automático</h3><p>Cada frase se escribe al instante en TXT, Markdown y SRT. Si algo se cierra, no se pierde nada.</p></div>
+      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16h.01"/></svg></div>
+        <h3>Asistente de preguntas</h3><p>Pega preguntas de opción múltiple y obtén sólo la respuesta correcta, basada en lo que escuchaste.</p></div>
+      <div class="card glass reveal"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+        <h3>Rápido en cualquier PC</h3><p>Motor Faster-Whisper optimizado. Aprovecha una GPU NVIDIA si la tienes y funciona sólo con CPU.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="translucida">
+  <div class="wrap trans">
+    <div class="reveal">
+      <div class="eyebrow">Interfaz translúcida</div>
+      <h2>Ve lo que hay detrás. Tú decides cuánto.</h2>
+      <p class="p-lead">La ventana se integra con lo que estás viendo: el video, la clase o el formulario siguen visibles debajo del texto.</p>
+      <div class="controls">
+        <div class="ctl glass"><b>Transparencia</b><span>Cuánto se ve a través del fondo. 100 %: el fondo desaparece y sólo queda el texto.</span></div>
+        <div class="ctl glass"><b>Opacidad</b><span>Atenúa la ventana completa, texto incluido, para que moleste lo mínimo.</span></div>
+        <div class="ctl glass"><b>◐ Fondo oscuro total</b><span>Un clic y el área de transcripción queda completamente opaca para máxima lectura.</span></div>
+      </div>
+    </div>
+    <div class="shots-pair reveal">
+      <figure class="a"><img src="assets/floating_window.png" alt="Ventana translúcida sobre un video" loading="lazy"><figcaption>Translúcida</figcaption></figure>
+      <figure class="b"><img src="assets/floating_window_dark.png" alt="Fondo oscuro total" loading="lazy"><figcaption>Fondo oscuro total</figcaption></figure>
     </div>
   </div>
 </section>
 
 <section id="como">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Cómo funciona</span>
+    <div class="head reveal">
+      <div class="eyebrow">Cómo funciona</div>
       <h2>De audio a texto en un clic</h2>
     </div>
     <div class="steps">
-      <div class="step glass reveal"><div class="n"></div><h3>Abre LiveTranscript</h3><p>Instálalo en segundos. No necesita cuenta ni configuración.</p></div>
-      <div class="step glass reveal"><div class="n"></div><h3>Pulsa Iniciar captura</h3><p>Aparece la ventana flotante con el indicador rojo de captura activa.</p></div>
-      <div class="step glass reveal"><div class="n"></div><h3>Reproduce lo que quieras</h3><p>Tu clase, reunión o video. El texto aparece frase a frase con su hora.</p></div>
-      <div class="step glass reveal"><div class="n"></div><h3>Finaliza y pregunta</h3><p>La sesión ya está guardada. Pulsa ❓ y pregunta lo que necesites.</p></div>
+      <div class="step glass reveal"><h3>Abre la app</h3><p>Se instala en segundos. Sin cuentas ni configuración.</p></div>
+      <div class="step glass reveal"><h3>Inicia la captura</h3><p>Aparece la ventana flotante con el indicador rojo de captura activa.</p></div>
+      <div class="step glass reveal"><h3>Reproduce el contenido</h3><p>Tu clase, reunión o video. El texto aparece frase a frase con su hora.</p></div>
+      <div class="step glass reveal"><h3>Finaliza y pregunta</h3><p>La sesión ya está guardada. Abre el asistente y pregunta lo que necesites.</p></div>
     </div>
   </div>
 </section>
@@ -395,40 +373,40 @@ footer .bar::before{border-radius:999px 999px 40% 40%/999px 999px 16px 16px}
 <section id="preguntas">
   <div class="wrap qa">
     <div class="reveal">
-      <span class="kicker">Asistente de preguntas</span>
+      <div class="eyebrow">Asistente de preguntas</div>
       <h2>¿Terminó el video? Pregúntale.</h2>
-      <p class="p-lead">Pega tus preguntas con incisos en la misma ventana donde se transcribió y recibe únicamente la respuesta correcta de cada una.</p>
+      <p class="p-lead">Pega tus preguntas con incisos en la misma ventana donde se transcribió y recibe únicamente la respuesta correcta.</p>
       <ul>
         <li>Opción múltiple, varias correctas, verdadero/falso y respuestas cortas</li>
-        <li>Usa la transcripción completa como fuente, incluso de sesiones anteriores</li>
-        <li>Te avisa si una respuesta no estaba en el audio</li>
-        <li>Funciona con tu propia API key de Google Gemini (puedes usar varias)</li>
+        <li>Usa la transcripción completa, también de sesiones anteriores</li>
+        <li>Indica cuando una respuesta no estaba en el audio</li>
+        <li>Funciona con tu propia API key de Google Gemini</li>
       </ul>
     </div>
-    <div class="chat glass dark reveal" id="chat">
+    <div class="chat glass reveal" id="chat">
       <div class="who">TÚ</div>
       <div class="q">1. ¿Qué es el Sol según el video?
 a) Un planeta   b) Una estrella en el centro   c) Un satélite
 
 2. ¿En qué año comenzó la independencia de México?
 a) 1521   b) 1910   c) 1810</div>
-      <div class="who" style="color:#B8FFE2">RESPUESTA</div>
+      <div class="who" style="color:var(--green)">RESPUESTA</div>
       <div class="ans" id="ans"><div>1. b) Una estrella en el centro</div><div>2. c) 1810</div></div>
-      <div class="input"><span>Pega aquí tus preguntas…</span><span class="btn btn-aqua btn-sm" style="pointer-events:none">Responder ➤</span></div>
+      <div class="input"><span>Pega aquí tus preguntas…</span><span class="btn btn-primary btn-sm" style="pointer-events:none">Responder</span></div>
     </div>
   </div>
 </section>
 
 <section id="capturas">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Capturas reales</span>
+    <div class="head reveal">
+      <div class="eyebrow">Capturas reales</div>
       <h2>Diseñada para Windows 11</h2>
     </div>
     <div class="gallery">
-      <figure class="shot glass reveal"><img src="assets/main_window_capturing.png" alt="Ventana principal capturando audio" loading="lazy"><figcaption>Ventana principal: dispositivo, modelo, carpeta y estado de captura</figcaption></figure>
+      <figure class="shot glass reveal"><img src="assets/main_window_capturing.png" alt="Ventana principal" loading="lazy"><figcaption>Ventana principal translúcida, con controles de transparencia y opacidad</figcaption></figure>
       <div class="stack">
-        <figure class="shot glass reveal"><img src="assets/floating_window.png" alt="Ventana flotante" loading="lazy"><figcaption>Ventana flotante con marcas de tiempo e idioma</figcaption></figure>
+        <figure class="shot glass reveal"><img src="assets/floating_window.png" alt="Ventana flotante" loading="lazy"><figcaption>Transcripción en vivo sobre el video</figcaption></figure>
         <figure class="shot glass reveal"><img src="assets/floating_questions.png" alt="Asistente de preguntas" loading="lazy"><figcaption>Asistente de preguntas</figcaption></figure>
       </div>
     </div>
@@ -437,16 +415,16 @@ a) 1521   b) 1910   c) 1810</div>
 
 <section id="privacidad">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="kicker">Privacidad</span>
+    <div class="head reveal">
+      <div class="eyebrow">Privacidad</div>
       <h2>Tu audio nunca sale de tu PC</h2>
       <p>La transcripción ocurre completamente en tu computadora.</p>
     </div>
     <div class="privacy">
       <div class="pv glass reveal"><div class="big">100 %</div><p>Procesamiento local. El audio no se envía a ningún servidor.</p></div>
       <div class="pv glass reveal"><div class="big">0</div><p>Micrófonos usados. Sólo el sonido que reproduce Windows.</p></div>
-      <div class="pv glass reveal"><div class="big">●</div><p>Indicador visible siempre que la captura está activa. Sin grabación oculta.</p></div>
-      <div class="pv glass reveal"><div class="big">🔐</div><p>Las preguntas envían sólo texto y sólo cuando tú lo pides. Claves cifradas.</p></div>
+      <div class="pv glass reveal"><div class="big" style="color:var(--red)">●</div><p>Indicador visible siempre que la captura está activa.</p></div>
+      <div class="pv glass reveal"><div class="big">AES</div><p>Preguntas: sólo texto y sólo cuando tú lo pides. Claves cifradas.</p></div>
     </div>
   </div>
 </section>
@@ -454,9 +432,9 @@ a) 1521   b) 1910   c) 1810</div>
 <section id="requisitos">
   <div class="wrap specs">
     <div class="reveal">
-      <span class="kicker">Requisitos</span>
+      <div class="eyebrow">Requisitos</div>
       <h2>Ligera y lista para usar</h2>
-      <p class="p-lead">Incluye el modelo de reconocimiento, así que transcribe sin internet desde el primer uso.</p>
+      <p class="p-lead">Incluye el modelo de reconocimiento: transcribe sin internet desde el primer uso.</p>
     </div>
     <div class="spec-card glass reveal">
       <table>
@@ -473,25 +451,25 @@ a) 1521   b) 1910   c) 1810</div>
 </section>
 
 <section id="faq">
-  <div class="wrap" style="max-width:860px">
-    <div class="sec-head reveal"><span class="kicker">FAQ</span><h2>Preguntas frecuentes</h2></div>
+  <div class="wrap" style="max-width:820px">
+    <div class="head reveal"><div class="eyebrow">FAQ</div><h2>Preguntas frecuentes</h2></div>
     <details class="glass reveal"><summary>¿Cómo consigo la contraseña de descarga?</summary><p>La descarga es privada. Pide la contraseña de acceso a quien te compartió esta página e introdúcela al pulsar <b>Descargar</b>.</p></details>
     <details class="glass reveal"><summary>¿Usa mi micrófono?</summary><p>No. Captura únicamente el audio que reproduce Windows por tus bocinas o audífonos (WASAPI Loopback).</p></details>
     <details class="glass reveal"><summary>¿Necesita internet?</summary><p>No para transcribir: el modelo viene incluido. Sólo se usa internet para el asistente de preguntas (Gemini) y si eliges descargar un modelo más grande.</p></details>
+    <details class="glass reveal"><summary>¿Puedo ver lo que hay detrás de la ventana?</summary><p>Sí. Ajusta la <b>Transparencia</b> (fondo) y la <b>Opacidad</b> (ventana completa) por separado, en la propia ventana o en <b>Ajustes → Apariencia</b>.</p></details>
     <details class="glass reveal"><summary>Windows dice «Windows protegió tu PC». ¿Es seguro?</summary><p>El instalador aún no tiene firma digital comercial, por eso SmartScreen lo advierte. Pulsa <b>Más información → Ejecutar de todas formas</b>.</p></details>
-    <details class="glass reveal"><summary>¿Cómo consigo una API key de Gemini?</summary><p>Créala gratis en <a href="https://aistudio.google.com/apikey">Google AI Studio</a> y pégala en <b>Ajustes avanzados → Asistente</b>. Puedes pegar varias separadas por coma.</p></details>
-    <details class="glass reveal"><summary>¿Dónde se guardan las transcripciones?</summary><p>En <code>Documentos\LiveTranscript\AAAA-MM-DD\</code> (puedes cambiar la carpeta). Desde el Historial puedes abrirlas, preguntar sobre ellas o eliminarlas.</p></details>
-    <details class="glass reveal"><summary>¿Necesito una tarjeta gráfica?</summary><p>No. En modo automático usa el modelo <i>base</i> en CPU, que transcribe más rápido que el tiempo real. Si tienes una GPU NVIDIA, la aprovecha con un modelo más preciso.</p></details>
+    <details class="glass reveal"><summary>¿Cómo consigo una API key de Gemini?</summary><p>Créala gratis en <a href="https://aistudio.google.com/apikey">Google AI Studio</a> y pégala en <b>Ajustes avanzados → Asistente</b>.</p></details>
+    <details class="glass reveal"><summary>¿Dónde se guardan las transcripciones?</summary><p>En <code>Documentos\UniversalTranscript\AAAA-MM-DD\</code> (configurable). Desde el Historial puedes abrirlas, preguntar sobre ellas o eliminarlas.</p></details>
   </div>
 </section>
 
 <div class="wrap">
   <div class="final glass reveal">
-    <img class="logo" src="assets/logo-mark.svg" alt="LiveTranscript">
+    <img src="assets/logo-mark.svg" alt="Universal Transcript">
     <h2>Empieza a transcribir hoy</h2>
     <p>Descarga privada: introduce tu contraseña de acceso.</p>
     <div class="cta" style="justify-content:center">
-      <a class="btn btn-aqua" href="#descargar" data-download>
+      <a class="btn btn-primary" href="#descargar" data-download>
         <svg class="win-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3V5.5Zm8.5-1.2L21 3v8.5h-9.5V4.3ZM3 12.5h7.5v7.1L3 18.5v-6Zm8.5 0H21V21l-9.5-1.3v-7.2Z"/></svg>
         Descargar para Windows</a>
     </div>
@@ -500,9 +478,9 @@ a) 1521   b) 1910   c) 1810</div>
 
 <footer>
   <div class="bar glass">
-    <a class="brand" href="#" style="font-size:17px"><img src="assets/logo-mark.svg" alt="" style="width:28px;height:28px"><b>Live<span>Transcript</span></b></a>
+    <a class="brand" href="#" style="font-size:15px"><img src="assets/logo-mark.svg" alt="" style="width:26px;height:26px"><b>Universal<span> Transcript</span></b></a>
     <span>Hecho con Faster-Whisper y PySide6</span>
-    <span>© 2026 LiveTranscript</span>
+    <span>© 2026 Universal Transcript</span>
   </div>
 </footer>
 
@@ -511,9 +489,9 @@ a) 1521   b) 1910   c) 1810</div>
     <button type="button" class="mclose" id="dlClose" aria-label="Cerrar">×</button>
     <img src="assets/logo-mark.svg" alt="">
     <h3 id="dlTitle">Descarga protegida</h3>
-    <p>Introduce la contraseña de acceso para descargar LiveTranscript para Windows.</p>
+    <p>Introduce la contraseña de acceso para descargar Universal Transcript para Windows.</p>
     <input class="pin" id="dlPin" type="password" inputmode="numeric" placeholder="••••" aria-label="Contraseña" required>
-    <button class="btn btn-aqua" id="dlGo" type="submit">Desbloquear y descargar</button>
+    <button class="btn btn-primary" id="dlGo" type="submit">Desbloquear y descargar</button>
     <div class="pbar" id="dlBar"><i></i></div>
     <div class="mmsg" id="dlMsg"></div>
     <div class="mnote">El instalador está cifrado; sólo se descifra en tu navegador con la contraseña correcta.</div>
@@ -522,26 +500,24 @@ a) 1521   b) 1910   c) 1810</div>
 <script src="assets/download.js"></script>
 
 <script>
-// floating glossy bubbles
+// faint starfield
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const box = document.getElementById('bubbles');
-  for (let i = 0; i < 18; i++) {
-    const b = document.createElement('span'); b.className = 'bubble';
-    const s = 18 + Math.random() * 90;
-    b.style.width = b.style.height = s + 'px';
-    b.style.left = (Math.random() * 100) + '%';
-    b.style.animationDuration = (18 + Math.random() * 22) + 's';
-    b.style.animationDelay = (-Math.random() * 40) + 's';
-    b.style.opacity = .5 + Math.random() * .5;
-    box.appendChild(b);
-  }
+  const c = document.getElementById('stars'), x = c.getContext('2d');
+  const draw = () => {
+    const d = devicePixelRatio || 1;
+    c.width = innerWidth * d; c.height = innerHeight * d; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    x.scale(d, d);
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < Math.round(innerWidth * innerHeight / 9000); i++) {
+      x.fillStyle = `rgba(255,255,255,${0.08 + r() * 0.35})`;
+      x.beginPath(); x.arc(r() * innerWidth, r() * innerHeight, r() < .9 ? .7 : 1.2, 0, 6.3); x.fill();
+    }
+  };
+  draw(); addEventListener('resize', draw);
 })();
 
-// duplicate marquee content for a seamless loop
 const track = document.getElementById('track'); track.innerHTML += track.innerHTML;
 
-// reveal on scroll
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
@@ -557,22 +533,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function runDemo(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   while (true) {
-    demo.innerHTML = ''; let prev = null;
-    badge.textContent = 'Inglés · en'; badge.classList.remove('es');
+    demo.innerHTML = ''; let prev = null; badge.textContent = 'Inglés · en';
     for (const l of LINES) {
       if (l.lang !== prev) {
         const h = document.createElement('div'); h.className = 'lang'; h.textContent = l.lang === 'en' ? 'INGLÉS' : 'ESPAÑOL';
         demo.appendChild(h); requestAnimationFrame(() => h.classList.add('show')); prev = l.lang;
-        if (l.lang === 'es') { badge.textContent = 'Español · es'; badge.classList.add('es'); }
+        if (l.lang === 'es') badge.textContent = 'Español · es';
       }
       const seg = document.createElement('div'); seg.className = 'seg';
       seg.innerHTML = `<span class="ts">[${l.ts}]</span><span class="tx"></span>`;
       demo.appendChild(seg); await sleep(30); seg.classList.add('show');
       const tx = seg.querySelector('.tx'); const words = l.text.split(' ');
-      for (let i = 1; i <= words.length; i++) {
-        tx.innerHTML = words.slice(0, i).join(' ') + '<span class="caret"></span>';
-        await sleep(reduce ? 0 : 95);
-      }
+      for (let i = 1; i <= words.length; i++) { tx.innerHTML = words.slice(0, i).join(' ') + '<span class="caret"></span>'; await sleep(reduce ? 0 : 95); }
       tx.textContent = l.text; await sleep(reduce ? 0 : 700);
     }
     await sleep(3200);
@@ -602,10 +574,8 @@ runDemo();
     try {
       const s = await LTDownload.unlock(pin.value.trim());
       if (!s) {
-        fails++;
-        pin.classList.add('bad'); pin.select();
-        say('Contraseña incorrecta.', 'err');
-        await new Promise(r => setTimeout(r, Math.min(8000, 600 * fails)));  // slow down guessing
+        fails++; pin.classList.add('bad'); pin.select(); say('Contraseña incorrecta.', 'err');
+        await new Promise(r => setTimeout(r, Math.min(8000, 600 * fails)));
         return;
       }
       bar.style.display = 'block';
@@ -617,13 +587,10 @@ runDemo();
       say('¡Listo! Tu descarga comenzó: ' + s.m.filename, 'ok');
     } catch (err) {
       say(err.message || String(err), 'err');
-    } finally {
-      busy = false; go.disabled = false;
-    }
+    } finally { busy = false; go.disabled = false; }
   });
 })();
 
-// answer pop when the chat is visible
 const ans = document.getElementById('ans');
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { setTimeout(() => ans.classList.add('show'), 900); o.disconnect(); } }), {threshold:.5})
   .observe(document.getElementById('chat'));

@@ -1,26 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4C8DFF"/>
-      <stop offset="1" stop-color="#7B5CFF"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#30333C"/>
+      <stop offset="1" stop-color="#111217"/>
     </linearGradient>
     <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
       <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F5F8"/>
+      <stop offset="1" stop-color="#C9CCD4"/>
+    </linearGradient>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#g)"/>
+  <!-- tile -->
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#bg)"/>
   <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#shine)"/>
-  <!-- sound wave -->
-  <rect x="92" y="208" width="32" height="96" rx="16" fill="#FFFFFF"/>
-  <rect x="144" y="164" width="32" height="184" rx="16" fill="#FFFFFF"/>
-  <rect x="196" y="192" width="32" height="128" rx="16" fill="#FFFFFF"/>
-  <!-- becomes text -->
-  <g stroke="#FFFFFF" stroke-width="32" stroke-linecap="round">
-    <line x1="270" y1="196" x2="412" y2="196"/>
-    <line x1="270" y1="256" x2="384" y2="256" stroke-opacity="0.82"/>
-    <line x1="270" y1="316" x2="404" y2="316" stroke-opacity="0.62"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="114.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="3"/>
+
+  <!-- headphone band -->
+  <path d="M109 258 A 127 127 0 0 1 363 258" fill="none" stroke="#7D818D" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- alien head -->
+  <path d="M236 150 C 326 150 350 222 342 270 C 332 328 282 380 236 388 C 190 380 140 328 130 270 C 122 222 146 150 236 150 Z"
+        fill="url(#head)"/>
+  <!-- eyes -->
+  <ellipse cx="194" cy="276" rx="36" ry="19" transform="rotate(32 194 276)" fill="#121318"/>
+  <ellipse cx="278" cy="276" rx="36" ry="19" transform="rotate(-32 278 276)" fill="#121318"/>
+  <circle cx="186" cy="270" r="5" fill="#FFFFFF" fill-opacity="0.55"/>
+  <circle cx="270" cy="270" r="5" fill="#FFFFFF" fill-opacity="0.55"/>
+
+  <!-- ear cups -->
+  <rect x="86" y="244" width="46" height="88" rx="20" fill="#7D818D"/>
+  <rect x="340" y="244" width="46" height="88" rx="20" fill="#7D818D"/>
+  <rect x="98" y="258" width="10" height="60" rx="5" fill="#5C5F69"/>
+  <rect x="364" y="258" width="10" height="60" rx="5" fill="#5C5F69"/>
+
+  <!-- translation bubble -->
+  <g>
+    <path d="M318 68 H 438 A 26 26 0 0 1 464 94 V 160 A 26 26 0 0 1 438 186 H 362 L 336 212 L 340 186 H 318 A 26 26 0 0 1 292 160 V 94 A 26 26 0 0 1 318 68 Z"
+          fill="#F4F5F8" stroke="#16181D" stroke-width="10" stroke-linejoin="round"/>
+    <!-- "A" -->
+    <path d="M318 162 L 340 98 L 362 162 M 327 138 H 353" fill="none" stroke="#16181D" stroke-width="9"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- simplified "文" -->
+    <path d="M412 94 V 104 M 386 112 H 438 M 394 116 L 432 166 M 430 116 L 390 166" fill="none" stroke="#16181D"
+          stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <!-- live dot -->
-  <circle cx="404" cy="108" r="30" fill="#FF4D5E" stroke="#FFFFFF" stroke-width="10"/>
 </svg>
