@@ -2,8 +2,8 @@
  "v": 1,
  "kdf": "PBKDF2-SHA256",
  "iterations": 600000,
- "salt": "mD6r7BAlB5tCNhatyFZeCA==",
- "nonce_prefix": "kWpqyZv903I=",
+ "salt": "Tgp/P2djQOOq7coe4tw0kw==",
+ "nonce_prefix": "1W2b3WkprIc=",
  "parts": [
   "dl/p0.bin",
   "dl/p1.bin",
@@ -19,5 +19,5 @@
  "size": 219844512,
  "filename": "UniversalTranscript-Setup-1.1.0.exe",
  "sha256": "35397d48d849954f3c8eb8aa804b01321aa09c331e693c5400c364c1ff5c42ab",
- "check": "HapLGJuoHij3s2av1uiCtwzE96eAlsDb3cCkepy//D/swRPAN9rR79rgW16q/ZU="
+ "check": "DNZ/jz2lhRzNZIwDb0LJA1gZ6uphX2q7SlIjWzoQ4B32lkXS9dX7GYO8ll1TiUE="
 }
