@@ -2,8 +2,8 @@
  "v": 1,
  "kdf": "PBKDF2-SHA256",
  "iterations": 600000,
- "salt": "0mSD0ze4TksMIo4JZKMpbA==",
- "nonce_prefix": "8Vd9Uv+81uA=",
+ "salt": "Qjt7Rb57pXrnDvQzcBpVEg==",
+ "nonce_prefix": "c78Hew6WIGM=",
  "parts": [
   "dl/p0.bin",
   "dl/p1.bin",
@@ -14,10 +14,10 @@
   67108880,
   67108880,
   67108880,
-  18518452
+  18524724
  ],
- "size": 219845028,
- "filename": "UniversalTranscript-Setup-1.2.0.exe",
- "sha256": "2a8f1988b0759bf15ff2bbe5d31a6bb6e4fea19075b86824a3eff4ae0a119d84",
- "check": "4Jh51NLZx0yKaj1mF+HXocPkR6kvZJH0M1iWFNvulwNDxGTeJMqr3DWU/zP9bF0="
+ "size": 219851300,
+ "filename": "UniversalTranscript-Setup-1.2.1.exe",
+ "sha256": "53db5e2b49ad7289e78caae06078961687466dca4737d6b09e73400da1fb4427",
+ "check": "OyD85GcsPmCb2jrcplYo2ghypODXVdTO8m82GdBa5kgtLmq5D/nighKEr55AFFI="
 }
